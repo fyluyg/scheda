@@ -35,9 +35,9 @@ MIT License（见 [LICENSE](LICENSE)）。引擎本体 MIT 免费；高级扩展
 
 **framebuffer 渲染**（无窗口系统，cairo 后端出帧；`fb_demo --dump` 出的 PNG 即渲染帧内容，模板旁 `.json`/`.csv`/`.db` 数据文件自动绑定）
 
-| SQLite 数据源（BLOB 鱼图 + 中文表头） | JSON 数据源（柱状图） |
-| --- | --- |
-| <img src="docs/images/fb_08_fish_sqlite_1.png" width="180" alt="fb_demo 渲染 SQLite 鱼表"> | <img src="docs/images/fb_22_chart_1.png" width="180" alt="fb_demo 渲染 JSON 柱状图"> |
+| SQLite 数据源（BLOB 鱼图 + 中文表头） | JSON 数据源（柱状图） | 内置 golden 模板（无外部数据） |
+| --- | --- | --- |
+| <img src="docs/images/fb_08_fish_sqlite_1.png" width="180" alt="fb_demo 渲染 SQLite 鱼表"> | <img src="docs/images/fb_22_chart_1.png" width="180" alt="fb_demo 渲染 JSON 柱状图"> | <img src="docs/images/fb_check2.png" width="180" alt="fb_demo 渲染内置 golden 模板"> |
 
 ## 快速开始
 

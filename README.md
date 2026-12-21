@@ -35,9 +35,9 @@ MIT License (see [LICENSE](LICENSE)). The engine core is MIT-licensed and free; 
 
 **Framebuffer rendering** (no window system, frames drawn by the cairo backend; the PNG written by `fb_demo --dump` is the rendered frame, and sibling `.json`/`.csv`/`.db` data files bind automatically)
 
-| SQLite data source (BLOB fish images, CJK headers) | JSON data source (bar chart) |
-| --- | --- |
-| <img src="docs/images/fb_08_fish_sqlite_1.png" width="180" alt="fb_demo rendering a SQLite fish table"> | <img src="docs/images/fb_22_chart_1.png" width="180" alt="fb_demo rendering a JSON bar chart"> |
+| SQLite data source (BLOB fish images, CJK headers) | JSON data source (bar chart) | Built-in golden template (no external data) |
+| --- | --- | --- |
+| <img src="docs/images/fb_08_fish_sqlite_1.png" width="180" alt="fb_demo rendering a SQLite fish table"> | <img src="docs/images/fb_22_chart_1.png" width="180" alt="fb_demo rendering a JSON bar chart"> | <img src="docs/images/fb_check2.png" width="180" alt="fb_demo rendering the built-in golden template"> |
 
 ## Quick Start
 
