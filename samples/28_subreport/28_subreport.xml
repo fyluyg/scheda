@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: SubReport item. Each order row embeds an external template
+  (28_subreport_detail.xml) that is laid out recursively and clipped into
+  the item box. The child template resolves the named `details` source,
+  so every order shows the full detail table (linking a child to its
+  parent row can be done with $D{} in the child template).
+-->
+<Report name="SubReport">
+  <Style name="hdr" foreground="#FFFFFF" backgroundColor="#34495E" backgroundMode="1" halign="hcenter" valign="vcenter"/>
+  <Style name="cell" valign="vcenter"/>
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <DataHeader geometry="0,0,515,20">
+      <Text geometry="0,0,515,20" content="Orders (each row contains a SubReport of the details table)" style="hdr" foreground="#34495E" backgroundMode="0"/>
+    </DataHeader>
+    <Data geometry="0,0,515,120" datasource="orders" zebra="true" zebraColor="#F6F8FA">
+      <Text geometry="0,0,300,20" content="Order $D{order_id} — $D{customer}"/>
+      <Text geometry="300,0,215,20" content="$D{date}" halign="right"/>
+      <SubReport name="detailsBox" geometry="10,26,495,90" source="28_subreport_detail.xml" datasource="details"/>
+    </Data>
+  </Page>
+</Report>

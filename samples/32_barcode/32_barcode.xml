@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: Zint-backed barcode items (Code128, QR Code, Data Matrix, PDF417).
+  No data source required. `symbology` accepts the human-readable name listed
+  in src/model/report.cpp (k_symbologies) or a raw Zint integer constant.
+-->
+<Report name="BarcodeSample">
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <ReportHeader geometry="0,0,515,380">
+      <Text geometry="0,0,300,24" content="Zint barcodes" fontSize="16" bold="true"/>
+
+      <Text geometry="0,28,200,14" content="Code128" fontSize="9" foreground="#757575"/>
+      <Barcode geometry="0,42,300,54" value="SCHEDA-128-12345" symbology="code128" showText="true"/>
+
+      <Text geometry="0,106,120,14" content="QR Code" fontSize="9" foreground="#757575"/>
+      <Barcode geometry="0,120,120,120" value="https://example.com/scheda" symbology="qrcode" showText="false"/>
+
+      <Text geometry="150,106,120,14" content="Data Matrix" fontSize="9" foreground="#757575"/>
+      <Barcode geometry="150,120,120,120" value="DM-42" symbology="datamatrix" showText="false"/>
+
+      <Text geometry="0,250,200,14" content="PDF417" fontSize="9" foreground="#757575"/>
+      <Barcode geometry="0,264,300,80" value="PDF417 sample" symbology="pdf417" showText="false"/>
+
+      <Text geometry="0,352,300,14" content="Coloured Code39" fontSize="9" foreground="#757575"/>
+      <Barcode geometry="0,366,300,40" value="CODE39" symbology="code39" showText="true" foreground="#1565C0" borderWidth="2"/>
+    </ReportHeader>
+  </Page>
+</Report>

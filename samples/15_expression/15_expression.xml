@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: scripting. `$E{...}` computes a field/derived value, `$S{sum(...)}`
+  is summary aggregation in the report footer.
+-->
+<Report name="Expression">
+  <Font id="cell" name="sans-serif" size="10"/>
+  <Style name="hdr" foreground="#FFFFFF" backgroundColor="#34495E" backgroundMode="1" halign="hcenter" valign="vcenter" borders="all" borderColor="#D0D7DE" borderLineSize="1"/>
+  <Style name="cell" valign="vcenter" borders="all" borderColor="#D0D7DE" borderLineSize="1"/>
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <DataHeader geometry="0,0,515,20">
+      <Text geometry="0,0,200,20" content="Name" style="hdr" font="cell"/>
+      <Text geometry="200,0,150,20" content="Amount" style="hdr" font="cell"/>
+      <Text geometry="350,0,165,20" content="Bucket" style="hdr" font="cell"/>
+    </DataHeader>
+    <Data geometry="0,0,515,24" datasource="orders" zebra="true" zebraColor="#F6F8FA">
+      <Text geometry="0,0,200,24" content="$D{name}" style="cell" font="cell"/>
+      <Text geometry="200,0,150,24" content="$D{amount}" style="cell" font="cell" halign="hcenter"/>
+      <Text geometry="350,0,165,24" content="$E{if($D{amount} &gt; 100, 'large', 'small')}" style="cell" font="cell" halign="hcenter"/>
+    </Data>
+    <ReportFooter geometry="0,0,515,24">
+      <Text geometry="0,0,350,24" content="Total" style="cell" font="cell" bold="true" halign="hcenter"/>
+      <Text geometry="350,0,165,24" content="$S{sum(amount)}" style="cell" font="cell" halign="hcenter"/>
+    </ReportFooter>
+  </Page>
+</Report>

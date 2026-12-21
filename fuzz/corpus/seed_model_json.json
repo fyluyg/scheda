@@ -1,0 +1,17 @@
+{
+  "name": "FuzzModel",
+  "page": {
+    "width": 595, "height": 842,
+    "marginLeft": 40, "marginTop": 40, "marginRight": 40, "marginBottom": 40,
+    "bands": [
+      {
+        "type": "ReportHeader", "geometry": [0, 0, 515, 40],
+        "props": {},
+        "items": [
+          {"kind": "Text", "geometry": [0, 0, 300, 24],
+           "props": {"content": "fuzz"}, "font": {"size": 12}}
+        ]
+      }
+    ]
+  }
+}

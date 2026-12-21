@@ -1,0 +1,7 @@
+[
+  {"category": "Fruit", "name": "Apple", "price": 1.2},
+  {"category": "Fruit", "name": "Banana", "price": 0.8},
+  {"category": "Fruit", "name": "Cherry", "price": 2.5},
+  {"category": "Drink", "name": "Coffee", "price": 3.0},
+  {"category": "Drink", "name": "Tea", "price": 1.5}
+]

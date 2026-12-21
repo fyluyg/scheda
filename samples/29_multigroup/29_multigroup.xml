@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: multi-level grouping (plan D). Two GroupHeaders carry their
+  own groupKey ($D{region} then $D{store}) and nest by document order.
+  GroupFooters pair with the headers by position: footer #0 closes the
+  region (outer) level, footer #1 the store (inner) level, and footers
+  may be fewer than headers. The data rows arrive interleaved and are
+  stable-sorted by (region, store) at layout time; $V{groupKey} and the
+  aggregates resolve against the group of the band being rendered.
+  A single-level GroupHeader without its own groupKey keeps the legacy
+  Data band groupKey behaviour.
+-->
+<Report name="MultiGroup">
+  <Font id="title" name="sans-serif" size="16"/>
+  <Font id="cell" name="sans-serif" size="10"/>
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <ReportHeader geometry="0,0,515,46">
+      <Text geometry="0,0,515,26" content="Multi-level grouping: region / store" font="title" halign="hcenter"/>
+      <Text geometry="0,28,515,18" content="Rows arrive interleaved and are stable-sorted by (region, store)" font="cell" fontSize="9" foreground="#757575" halign="hcenter"/>
+    </ReportHeader>
+    <GroupHeader geometry="0,0,515,26" groupKey="$D{region}">
+      <Text geometry="0,0,300,26" content="Region $V{groupKey}" fontSize="13" bold="true"/>
+    </GroupHeader>
+    <GroupHeader geometry="0,0,515,22" groupKey="$D{store}">
+      <Text geometry="16,0,300,22" content="Store $V{groupKey}" fontSize="11" bold="true" foreground="#505050"/>
+    </GroupHeader>
+    <Data geometry="0,0,515,22" datasource="items">
+      <Text geometry="32,0,220,22" content="$D{name}" font="cell"/>
+      <Text geometry="252,0,100,22" content="$D{price}" font="cell" halign="2"/>
+    </Data>
+    <!-- Footer #0 pairs with the first (region) header, footer #1 with the
+         second (store) header; both may be dropped independently. -->
+    <GroupFooter geometry="0,0,515,24">
+      <Text geometry="0,0,260,24" content="Region subtotal $V{sum(price)}" fontSize="10" bold="true"/>
+      <Text geometry="260,0,120,24" content="$V{count()} item(s)" fontSize="10"/>
+    </GroupFooter>
+    <GroupFooter geometry="0,0,515,20">
+      <Text geometry="16,0,260,20" content="Store subtotal $V{sum(price)}" font="cell" fontSize="9"/>
+      <Text geometry="276,0,100,20" content="$V{count()} item(s)" font="cell" fontSize="9"/>
+    </GroupFooter>
+    <ReportFooter geometry="0,0,515,28">
+      <Text geometry="0,0,300,28" content="Grand total $V{sum(price)}" fontSize="12" bold="true"/>
+      <Text geometry="300,0,215,28" content="$V{count()} item(s)" fontSize="10" halign="2"/>
+    </ReportFooter>
+  </Page>
+</Report>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: global <Script> blocks. The first script defines user
+  functions (`rank`, `vat`); the second seeds variables (`threshold`).
+  Both run once per layout pass before any band renders, so every item
+  can call $E{rank(...)} and read $E{threshold}.
+-->
+<Report name="Scripts">
+  <Script><![CDATA[
+// User-defined function: grade a quantity against two thresholds.
+function rank(q) { if (q >= 10) { 'high' } else if (q >= 5) { 'ok' } else { 'low' } }
+// VAT helper used by the footer.
+function vat(p) { p * 0.13 }
+]]></Script>
+  <Script><![CDATA[threshold = 5]]></Script>
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <ReportHeader geometry="0,0,515,40">
+      <Text geometry="0,0,515,22" content="Stock review — grades come from a global script" fontSize="15" bold="true" halign="hcenter"/>
+      <Text geometry="0,24,515,16" content="rank() and vat() are defined in &lt;Script&gt; blocks, threshold is a script variable" fontSize="9" halign="hcenter"/>
+    </ReportHeader>
+    <DataHeader geometry="0,0,515,20">
+      <Text geometry="0,0,80,20" content="Row" bold="true"/>
+      <Text geometry="80,0,200,20" content="Product" bold="true"/>
+      <Text geometry="280,0,110,20" content="Qty" bold="true"/>
+      <Text geometry="390,0,125,20" content="Grade" bold="true"/>
+    </DataHeader>
+    <Data geometry="0,0,515,24" datasource="stock" zebra="true" zebraColor="#F6F8FA">
+      <Text geometry="0,0,80,24" content="$V{row}" halign="hcenter"/>
+      <Text geometry="80,0,200,24" content="$D{name}"/>
+      <Text geometry="280,0,110,24" content="$D{qty}" halign="hcenter"/>
+      <Text geometry="390,0,125,24" content="$E{rank($D{qty})}" halign="hcenter"/>
+    </Data>
+    <DataFooter geometry="0,0,515,20">
+      <Text geometry="0,0,515,20" content="Threshold: $E{threshold} — total: $S{sum(qty)} — VAT: $E{vat($S{sum(qty)})}" bold="true"/>
+    </DataFooter>
+  </Page>
+</Report>

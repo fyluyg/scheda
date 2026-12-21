@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scheda DuiLib demo skin: caption bar (min/max/restore/close) +
+     toolbar row + WebView2 placeholder.
+
+     The button names minbtn/maxbtn/restorebtn/closebtn are wired by
+     WindowImplBase itself (SC_MINIMIZE/SC_MAXIMIZE/SC_RESTORE/Close) and
+     maxbtn/restorebtn are shown/hidden automatically on zoom changes;
+     the demo code only handles btnToggle. The caption attribute turns
+     the top strip into a drag area (buttons stay clickable - only
+     static controls hit HTCAPTION). Images resolve against the demo's
+     resource path (exe dir\skin, set in wWinMain). -->
+<Window size="1024,720" mininfo="640,400" caption="0,0,0,48" sizebox="6,6,6,6" roundcorner="4,4,4,4">
+  <VerticalLayout bkcolor="#FFF2F4F7">
+    <!-- Caption bar -->
+    <HorizontalLayout height="48" bkcolor="#FF2B3A55">
+      <Label name="lblTitle" text="Scheda Designer" width="300" height="48"
+             font="0" textcolor="#FFFFFFFF" padding="16,0,0,0"/>
+      <Control/>
+      <Button name="minbtn" width="46" height="48"
+              normalimage="file='min_n.png'"
+              hotimage="file='min_h.png'"
+              pushedimage="file='min_p.png'"/>
+      <Button name="maxbtn" width="46" height="48"
+              normalimage="file='max_n.png'"
+              hotimage="file='max_h.png'"
+              pushedimage="file='max_p.png'"/>
+      <!-- Shown instead of maxbtn while the window is maximized. -->
+      <Button name="restorebtn" width="46" height="48" visible="false"
+              normalimage="file='restore_n.png'"
+              hotimage="file='restore_h.png'"
+              pushedimage="file='restore_p.png'"/>
+      <Button name="closebtn" width="46" height="48"
+              normalimage="file='close_n.png'"
+              hotimage="file='close_h.png'"
+              pushedimage="file='close_p.png'"/>
+    </HorizontalLayout>
+    <!-- Toolbar: one toggle button switches between designer and preview;
+         its text always names the mode a click switches to. -->
+    <HorizontalLayout height="44" bkcolor="#FFE9EDF2" childpadding="8">
+      <Button name="btnToggle" text="Preview (engine)" width="180" height="28"
+              font="0" textcolor="#FFFFFFFF" padding="8,8,0,0"
+              normalimage="file='btn_n.png'"
+              hotimage="file='btn_h.png'"
+              pushedimage="file='btn_p.png'"/>
+    </HorizontalLayout>
+    <!-- Placeholder: the demo creates a native child window exactly over
+         this control and hosts WebView2 in it. The wrapper layout's inset
+         keeps the child window off the frame edges: WebView2's own child
+         windows swallow WM_NCHITTEST, so without the inset the window
+         edges below the toolbar (left/right/bottom, where the sizebox
+         band lies) could never start a resize. The 6px inset matches
+         sizebox above. (CControlUI has no inset/margin attribute in this
+         DuiLib build - only CContainerUI does, hence the wrapper.) -->
+    <VerticalLayout inset="4,0,4,4">
+      <Control name="browser"/>
+    </VerticalLayout>
+  </VerticalLayout>
+</Window>

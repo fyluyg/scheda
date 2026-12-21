@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: stage-F enhancements. Shows
+    * flexible page watermarks (FastReport-style, angled behind the content):
+      <Watermark> elements under <Page> — any number of them, each either a
+      text mark (text/fontSize/color/angle/tile) or an image mark
+      (image/width/height/keepAspectRatio). Position: align picks one of the
+      9 grid points of the content area (Center / TopLeft / TopCenter /
+      TopRight / MiddleLeft / MiddleRight / BottomLeft / BottomCenter /
+      BottomRight), offsetX/offsetY shift it. The legacy watermarkText="..."
+      page attributes still work and map onto the first watermark.
+    * running totals ($R{sum} / $R{count} / $R{avg} per row),
+    * conditional highlighting (Crystal Reports Highlighting Expert style).
+  Expected data source: "items".
+-->
+<Report name="StageF">
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <!-- A single centred diagonal mark (the old watermarkText look). -->
+    <Watermark text="CONFIDENTIAL" fontSize="54" color="#B0B0B0" angle="-35" opacity="28"/>
+    <!-- A second, tiled mark: repeats across the whole page behind the first. -->
+    <Watermark text="DRAFT" fontSize="30" opacity="12" tile="true" angle="-35" color="#C0C0C0"/>
+    <!-- An image mark pinned to the bottom-right corner of the content area.
+         Set $V{wmlogo} to an image path to make it appear (SVG/HTML render
+         it directly; PDF embeds it). -->
+    <Watermark image="$V{wmlogo}" align="BottomRight" width="90" height="45" opacity="35" offsetX="-6" offsetY="-6"/>
+    <PageHeader geometry="0,0,515,70">
+      <Text geometry="0,0,515,28" fontSize="20" bold="true" content="Stage-F feature demo"/>
+      <Text geometry="0,34,515,18" fontSize="10" foreground="#909497"
+            content="Watermark behind the page, running totals and conditional highlighting"/>
+    </PageHeader>
+    <DataHeader geometry="0,0,515,24">
+      <Text geometry="0,0,180,20" bold="true" content="Item"/>
+      <Text geometry="190,0,90,20" bold="true" content="Amount" halign="right"/>
+      <Text geometry="290,0,90,20" bold="true" content="Running total" halign="right"/>
+      <Text geometry="390,0,60,20" bold="true" content="Count" halign="right"/>
+      <Text geometry="460,0,55,20" bold="true" content="Avg" halign="right"/>
+    </DataHeader>
+    <Data geometry="0,0,515,24" datasource="items">
+      <Text geometry="0,0,180,24" content="$D{name}"/>
+      <!-- Negative amounts turn red/bold with a pale-red background;
+           amounts above 20 turn green/italic (first rule wins). -->
+      <Text geometry="190,0,90,24" content="$D{amount}" halign="right" format="#,##0.00"
+            highlight='[{"when":"$D{amount} &lt; 0","foreground":"#C0392B","bold":true,"background":"#FADBD8"},{"when":"$D{amount} &gt; 20","foreground":"#1E8449","italic":true}]'/>
+      <Text geometry="290,0,90,24" content="$R{sum(amount)}" halign="right" format="#,##0.00"/>
+      <Text geometry="390,0,60,24" content="$R{count()}" halign="right"/>
+      <Text geometry="460,0,55,24" content="$R{avg(amount)}" halign="right" format="#,##0.0"/>
+    </Data>
+    <DataFooter geometry="0,0,515,26">
+      <Text geometry="0,0,280,24" bold="true" content="Grand total (all rows)"/>
+      <Text geometry="290,0,90,24" bold="true" content="$V{sum(amount)}" halign="right" format="#,##0.00"/>
+    </DataFooter>
+    <PageFooter geometry="0,0,515,20">
+      <Text geometry="0,0,515,16" fontSize="9" foreground="#909497"
+            content="Page $V{page} / $V{pageCount}" halign="right"/>
+    </PageFooter>
+  </Page>
+</Report>

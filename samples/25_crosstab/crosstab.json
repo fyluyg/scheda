@@ -1,0 +1,13 @@
+[
+  {"category": "Widgets", "month": "Jan", "qty": 120},
+  {"category": "Widgets", "month": "Feb", "qty": 80},
+  {"category": "Widgets", "month": "Mar", "qty": 45},
+  {"category": "Gadgets", "month": "Jan", "qty": 200},
+  {"category": "Gadgets", "month": "Feb", "qty": 60},
+  {"category": "Gadgets", "month": "Mar", "qty": 95},
+  {"category": "Tools", "month": "Jan", "qty": 30},
+  {"category": "Tools", "month": "Feb", "qty": 55},
+  {"category": "Tools", "month": "Mar", "qty": 70},
+  {"category": "Widgets", "month": "Jan", "qty": 15},
+  {"category": "Tools", "month": "Feb", "qty": 25}
+]

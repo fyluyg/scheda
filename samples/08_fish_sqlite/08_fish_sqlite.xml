@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: images served from SQLite. fish.db stores 10 fish as PNG
+  BLOBs plus name / description; the engine's SQLite data source reads
+  BLOB columns through sqlite3_column_blob and emits them as base64
+  text, so the template wraps the value in a data-URI prefix.
+
+  Expected data source: "fish" (fish.db, bound by main.cpp / viewer).
+  Field "img" carries the base64 text of one PNG BLOB.
+-->
+<Report name="FishSqlite">
+    <Font id="hdrFont" name="sans-serif" size="10" bold="true"/>
+    <Font id="cellFont" name="sans-serif" size="10"/>
+    <Style name="hdr" foreground="#FFFFFF" backgroundColor="#34495E" backgroundMode="1" halign="hcenter" valign="vcenter"/>
+    <Style name="cell" valign="vcenter" borders="bottom" borderColor="#D0D7DE" borderLineSize="1"/>
+    <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+        <ReportHeader geometry="0,0,515,64">
+            <Text geometry="0,0,400,22" content="Fish gallery from SQLite (BLOB images)" fontSize="16" bold="true"/>
+            <Text geometry="0,26,515,16" content="Every row below is a PNG BLOB read from fish.db, bridged to a data URI by main.cpp and handed to the engine as JSON." fontSize="9" foreground="#757575"/>
+        </ReportHeader>
+        <DataHeader geometry="0,0,515,20">
+            <Text geometry="0,0,64,20" content="图" style="hdr" font="hdrFont"/>
+            <Text geometry="64,0,120,20" content="名称" style="hdr" font="hdrFont"/>
+            <Text geometry="184,0,331,20" content="介绍" style="hdr" font="hdrFont"/>
+        </DataHeader>
+        <Data geometry="0,0,515,56" datasource="fish">
+            <Image geometry="0,2,52,52" source="data:image/png;base64,$D{image}" keepAspectRatio="true" center="true" borders="all" borderColor="#D0D7DE" borderLineSize="1"/>
+            <Text geometry="64,0,120,56" content="$D{name}" style="cell" font="cellFont" bold="true"/>
+            <Text geometry="184,0,331,56" content="$D{desc}" style="cell" font="cellFont" foreground="#424242"/>
+        </Data>
+    </Page>
+</Report>

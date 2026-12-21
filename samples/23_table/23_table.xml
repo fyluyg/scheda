@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: TableItem. A <Table> expands into header and data-row cells.
+  Inside a Data band it renders the current row; inside a ReportFooter it
+  lists the whole row set (rows beyond the item box are truncated).
+-->
+<Report name="Table">
+  <Font id="cell" name="sans-serif" size="10"/>
+  <Style name="hdr" foreground="#FFFFFF" backgroundColor="#34495E" backgroundMode="1" halign="hcenter" valign="vcenter" borders="all" borderColor="#D0D7DE" borderLineSize="1"/>
+  <Style name="cell" valign="vcenter" borders="all" borderColor="#D0D7DE" borderLineSize="1"/>
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <ReportHeader geometry="0,0,515,30">
+      <Text geometry="0,0,300,30" content="Per-row table (inside the Data band)" font="cell" halign="hcenter" valign="vcenter"/>
+    </ReportHeader>
+    <Data geometry="0,0,515,44" datasource="orders">
+      <Table geometry="0,2,400,40" rowHeight="20" zebra="false">
+        <Column header="Order" value="$D{order}" width="120"/>
+        <Column header="Item" value="$D{item}" width="160"/>
+        <Column header="Amount" value="$D{amount}" width="80"/>
+      </Table>
+    </Data>
+    <ReportFooter geometry="0,0,515,150">
+      <Text geometry="0,0,300,20" content="Full listing (ReportFooter)" font="cell" halign="hcenter" valign="vcenter"/>
+      <Table geometry="0,24,400,120" rowHeight="20" zebra="true" zebraColor="#F6F8FA">
+        <Column header="Order" value="$D{order}" width="120"/>
+        <Column header="Item" value="$D{item}" width="160"/>
+        <Column header="Amount" value="$D{amount}" width="80"/>
+      </Table>
+    </ReportFooter>
+  </Page>
+</Report>

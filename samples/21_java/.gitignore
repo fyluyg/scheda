@@ -1,0 +1,6 @@
+# JNI sample build artifacts (see README.md).
+scheda/*.class
+scheda_Report.h
+libscheda_jni.so
+java_report.html
+java_report.pdf

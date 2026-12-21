@@ -1,0 +1,51 @@
+<!--
+/// Copyright (C) 2026   scheda authors
+/// SPDX-License-Identifier: MIT
+/// \file        wpf_demo.csproj
+/// \brief       WPF demo project: .NET 8 + WebView2, P/Invoke over the
+///              scheda C ABI (scheda.dll). See README.md for the build
+///              and deployment steps (scheda.dll + scheda_designer.exe
+///              come from the CMake engine build).
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>scheda_gui_wpf</AssemblyName>
+    <RootNamespace>SchedaGuiWpf</RootNamespace>
+    <!-- The native scheda.dll the demo P/Invokes must match the process
+         architecture; pin x64 to make that explicit. -->
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Keep in sync with the WebView2 SDK version used by the C++
+         demos (see mfc_demo.cpp header). -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2739.15" />
+  </ItemGroup>
+
+  <!-- Native runtime files next to the managed binary. Point
+       SchedaBuildDir at the CMake build root (holds lib/scheda.dll) and
+       SchedaDesignerExe at scheda_designer.exe; the target copies both
+       into the output directory and warns when they are missing. -->
+  <ItemGroup>
+    <SchedaRuntimeFiles Include="$(SchedaBuildDir)\lib\scheda.dll"
+                        Condition="'$(SchedaBuildDir)' != '' And Exists('$(SchedaBuildDir)\lib\scheda.dll')" />
+    <SchedaRuntimeFiles Include="$(SchedaDesignerExe)"
+                        Condition="'$(SchedaDesignerExe)' != '' And Exists('$(SchedaDesignerExe)')" />
+  </ItemGroup>
+
+  <Target Name="DeployScheda" AfterTargets="Build">
+    <Copy SourceFiles="@(SchedaRuntimeFiles)" DestinationFolder="$(OutDir)"
+          SkipUnchangedFiles="true"
+          Condition="'@(SchedaRuntimeFiles)' != ''" />
+    <Warning Condition="'@(SchedaRuntimeFiles)' == ''"
+             Text="Scheda runtime files not deployed: pass -p:SchedaBuildDir=<cmake build root> [-p:SchedaDesignerExe=<path to scheda_designer.exe>] (see README.md)" />
+  </Target>
+
+</Project>

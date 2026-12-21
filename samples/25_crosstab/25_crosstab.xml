@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: CrossTabItem. A CrossTab expands a row set into a
+  row x column grid: rowsField / colsField select the keys (kept in
+  first-appearance order, not sorted) and each cell aggregates
+  op(value) over the matching rows. The grid clips to the item box
+  while the row/column totals still aggregate the full row set.
+  This sample renders the same data twice: op="sum" above and
+  op="count" below.
+-->
+<Report name="CrossTab">
+  <Font id="cell" name="sans-serif" size="10"/>
+  <Font id="title" name="sans-serif" size="16"/>
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <ReportHeader geometry="0,0,515,46">
+      <Text geometry="0,0,515,26" content="Cross-tab: sales per category x month" font="title" halign="hcenter"/>
+      <Text geometry="0,28,515,18" content="rowsField=$D{category} · colsField=$D{month} · op=sum (top) and op=count (bottom)" font="cell" fontSize="9" foreground="#757575" halign="hcenter"/>
+    </ReportHeader>
+    <!-- The Data band feeds the row set the ReportFooter cross-tabs
+         aggregate. -->
+    <Data geometry="0,0,515,1" datasource="crosstab"/>
+    <ReportFooter geometry="0,0,515,280">
+      <!-- 110 (row header) + 3 x 60 (columns) + 60 (totals) = 350 wide;
+           1 header row + 3 data rows + 1 totals row = 5 x 24 = 120 high. -->
+      <CrossTab geometry="0,0,350,120" rowsField="$D{category}" colsField="$D{month}" value="$D{qty}" op="sum" rowHeaderWidth="110" colWidth="60" cellHeight="24" label="Category" backgroundColor="#E8EEF4" backgroundMode="1" borderColor="#D0D7DE" borderLineSize="1"/>
+      <CrossTab geometry="0,130,350,120" rowsField="$D{category}" colsField="$D{month}" value="$D{qty}" op="count" rowHeaderWidth="110" colWidth="60" cellHeight="24" label="Category" backgroundColor="#E8EEF4" backgroundMode="1" borderColor="#D0D7DE" borderLineSize="1"/>
+      <Text geometry="0,260,515,18" content="Widgets/Jan sums to 120 + 15; totals aggregate every row, even keys clipped by the box" font="cell" fontSize="9" foreground="#757575"/>
+    </ReportFooter>
+  </Page>
+</Report>

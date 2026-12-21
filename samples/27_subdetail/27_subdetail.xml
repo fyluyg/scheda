@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: master-detail sub-detail. The SubDetail band runs its nested
+  DataHeader/Data/DataFooter once per master row, filtering the "items" data
+  source where detailField (order_id) equals the master row's masterField (id).
+-->
+<Report name="SubDetail">
+  <Font id="cell" name="sans-serif" size="10"/>
+  <Style name="hdr" foreground="#FFFFFF" backgroundColor="#34495E" backgroundMode="1" halign="hcenter" valign="vcenter" borders="all" borderColor="#D0D7DE" borderLineSize="1"/>
+  <Style name="cell" valign="vcenter" borders="all" borderColor="#D0D7DE" borderLineSize="1"/>
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <DataHeader geometry="0,0,515,20">
+      <Text geometry="0,0,60,20" content="Order" style="hdr" font="cell"/>
+      <Text geometry="60,0,200,20" content="Customer" style="hdr" font="cell"/>
+    </DataHeader>
+    <Data geometry="0,0,515,24" datasource="orders" zebra="true" zebraColor="#F6F8FA">
+      <Text geometry="0,0,60,24" content="$D{id}" style="cell" font="cell" halign="hcenter"/>
+      <Text geometry="60,0,200,24" content="$D{customer}" style="cell" font="cell"/>
+    </Data>
+    <SubDetailBand datasource="items" masterField="id" detailField="order_id">
+      <DataHeader geometry="0,0,515,18">
+        <Text geometry="0,0,120,18" content="SKU" style="cell" font="cell" backgroundColor="#ECF0F1" backgroundMode="1" halign="hcenter"/>
+        <Text geometry="120,0,120,18" content="Qty" style="cell" font="cell" backgroundColor="#ECF0F1" backgroundMode="1" halign="hcenter"/>
+      </DataHeader>
+      <Data geometry="0,0,515,20">
+        <Text geometry="0,0,120,20" content="$D{sku}" style="cell" font="cell"/>
+        <Text geometry="120,0,120,20" content="$D{qty}" style="cell" font="cell" halign="hcenter"/>
+      </Data>
+    </SubDetailBand>
+  </Page>
+</Report>

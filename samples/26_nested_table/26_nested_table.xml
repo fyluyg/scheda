@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: nested cell items (plan C). A Table Column may carry a nested
+  Table or Text rendered inside every data cell instead of the plain
+  value text. Inside a Data band the nested table sees the current row,
+  so each order row shows its own item detail. The data-row height grows
+  to fit the nested table (20 -> 40 here), primitives are clipped to the
+  cell box, and nesting recursion stops at depth 4.
+-->
+<Report name="NestedTable">
+  <Font id="cell" name="sans-serif" size="10"/>
+  <Font id="title" name="sans-serif" size="16"/>
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <ReportHeader geometry="0,0,515,46">
+      <Text geometry="0,0,515,26" content="Table with a nested detail table" font="title" halign="hcenter"/>
+      <Text geometry="0,28,515,18" content="The Details column embeds a Table; the row height grows to fit it (20 to 40)" font="cell" fontSize="9" foreground="#757575" halign="hcenter"/>
+    </ReportHeader>
+    <!-- One row per order; the nested table renders that row's item. -->
+    <Data geometry="0,0,515,60" datasource="orders">
+      <Table geometry="0,0,340,60" rowHeight="20" zebra="true" zebraColor="#F6F8FA">
+        <Column header="Order" value="$D{order}" width="100"/>
+        <Column header="Details" width="240">
+          <Table geometry="0,0,240,40" rowHeight="20" borderColor="#D0D7DE" borderLineSize="1">
+            <Column header="Item" value="$D{item}" width="140"/>
+            <Column header="Qty" value="$D{qty}" width="100"/>
+          </Table>
+        </Column>
+      </Table>
+    </Data>
+  </Page>
+</Report>

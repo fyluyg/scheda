@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: the basic building blocks in one sample - static text
+  (ReportHeader), report variables ($V{}), a Data band with $D{} field
+  expansion, and page chrome (PageHeader/PageFooter repeated on every
+  page). The callback data source yields 60 rows, so the report spans
+  three pages: watch the header/footer repeat and the page counters.
+
+  Expected data source: "items" (callback, column name).
+  Expected variables: title.
+-->
+<Report name="Basics">
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <PageHeader geometry="0,0,515,30">
+      <Text geometry="0,0,515,24" content="$V{title}" fontSize="14" bold="true" halign="1"/>
+    </PageHeader>
+    <ReportHeader geometry="0,0,515,40">
+      <Text geometry="0,0,515,24" content="Static text - hello, scheda!" fontSize="16" bold="true"/>
+      <Text geometry="0,22,515,18" content="Static text needs no data source; this header prints once." fontSize="9"/>
+    </ReportHeader>
+    <Data geometry="0,0,515,24" datasource="items">
+      <Text geometry="0,0,300,24" content="$D{name}"/>
+    </Data>
+    <PageFooter geometry="0,0,515,30">
+      <Text geometry="0,0,515,24" content="Footer on every page - page $V{page} / $V{pageCount}" fontSize="10" halign="1"/>
+    </PageFooter>
+  </Page>
+</Report>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: Hyperlinks. A Text or Image with link="URL" renders as a
+  clickable link: HTML wraps the content in <a target="_blank">, SVG in
+  <a xlink:href>, and PDF places a /Subtype /Link annotation over the item
+  box. PNG/Cairo have no interaction and ignore the link. The URL may
+  contain $D{} / $V{} tokens, substituted like any content expression.
+-->
+<Report name="Link">
+    <Font id="cell" name="sans-serif" size="12"/>
+    <Font id="title" name="sans-serif" size="16"/>
+    <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+        <ReportHeader geometry="0,0,515,220">
+            <Text geometry="0,0,515,28" content="Hyperlink rendering" font="title" halign="hcenter"/>
+            <Text geometry="0,36,515,20" content="HTML: &lt;a target=_blank&gt; · SVG: &lt;a xlink:href&gt; · PDF: /Link annotation · PNG: ignored" font="cell" fontSize="9" foreground="#757575" halign="hcenter"/>
+            <Text geometry="0,70,515,24" content="Project home page" font="cell" foreground="#1A0DAB" link="https://github.com/fylu/scheda"/>
+            <Text geometry="0,102,515,20" content="Click the link above: HTML opens a new tab, SVG follows the anchor, PDF viewers follow the URI annotation." font="cell" fontSize="9" foreground="#757575"/>
+            <Text geometry="0,130,300,24" content="A mailto link works too" font="cell" foreground="#1A0DAB" link="mailto:support@example.com?subject=scheda"/>
+            <Image geometry="0,162,24,24" source="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAAD0lEQVR4AQEEAPv/AP8AAAMBAQCNHeWCAAAAAElFTkSuQmCC" link="https://example.com/"/>
+            <Text geometry="32,166,300,20" content="Linked image (the red square above is also a link)" font="cell" fontSize="9" foreground="#757575"/>
+        </ReportHeader>
+    </Page>
+</Report>

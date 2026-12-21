@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: report parameters (plan F). Three <Parameter> declarations —
+  a string (title), a list (region, options fed by the first column of the
+  regions data source) and a number (minQty). $P{} expands in static text
+  and in the band printWhen filter. The viewer shows a parameter panel
+  when the template is opened without values and injects the submitted
+  form values through sc_report_set_parameter; the headless sample
+  renders once with the defaults and once with overridden values.
+-->
+<Report name="Parameters">
+    <Parameter name="title" prompt="Report title" defaultValue="Orders"/>
+    <Parameter name="region" prompt="Region" dataType="list" listSource="regions" defaultValue="East"/>
+    <Parameter name="minQty" prompt="Minimum qty" dataType="number" defaultValue="0"/>
+    <Font id="title" name="sans-serif" size="16"/>
+    <Font id="cell" name="sans-serif" size="10"/>
+    <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+        <ReportHeader geometry="0,0,515,64">
+            <Text geometry="0,0,515,26" content="$P{title}" font="title" halign="hcenter"/>
+            <Text geometry="0,30,515,18" content="Region filter: $P{region} — minimum qty: $P{minQty}" font="cell" fontSize="9" foreground="#757575" halign="hcenter"/>
+        </ReportHeader>
+        <Data geometry="0,0,515,22" datasource="sales" printWhen="($D{region} == $P{region}) &amp;&amp; ($D{qty} &gt;= $P{minQty})">
+            <Text geometry="0,0,140,22" content="$D{region}" font="cell"/>
+            <Text geometry="150,0,220,22" content="$D{product}" font="cell"/>
+            <Text geometry="380,0,135,22" content="$D{qty}" font="cell" halign="2"/>
+        </Data>
+        <ReportFooter geometry="0,0,515,24">
+            <Text geometry="0,0,515,24" content="$V{count()} row(s) shown" fontSize="10" foreground="#757575"/>
+        </ReportFooter>
+    </Page>
+</Report>

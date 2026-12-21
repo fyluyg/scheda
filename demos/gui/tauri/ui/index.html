@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!--
+/// Copyright (C) 2026   scheda authors
+/// SPDX-License-Identifier: MIT
+/// \file        index.html
+/// \brief       Tauri demo front end (plain static page, no node):
+///              one toggle button switches between the designer (iframe
+///              to the designer server on 8090, spawned by the Rust
+///              side) and the engine preview (Tauri invoke of
+///              render_preview, loaded into an iframe via a blob URL).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>scheda Tauri demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; color: #1f2937;
+         background: #f8fafc; display: flex; flex-direction: column;
+         height: 100vh; }
+  .bar { display: flex; align-items: center; gap: 14px; padding: 8px 12px;
+         background: #fff; border-bottom: 1px solid #e5eaf1; flex: 0 0 auto; }
+  .toggle { min-width: 150px; padding: 7px 16px; border: 0; border-radius: 9px;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff;
+            font-size: 14px; font-weight: 600; cursor: pointer;
+            transition: box-shadow .12s, transform .12s; }
+  .toggle:hover { box-shadow: 0 6px 16px rgba(37, 99, 235, .35);
+                  transform: translateY(-1px); }
+  .status { margin-left: auto; color: #64748b; font-size: 13px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  iframe { flex: 1 1 auto; border: 0; width: 100%; }
+</style>
+</head>
+<body>
+  <!-- Toolbar: the toggle label always names the mode a click switches
+       to; a failed switch leaves the mode untouched. -->
+  <div class="bar">
+    <button id="toggle" class="toggle">Preview (engine)</button>
+    <span id="status" class="status">Ready</span>
+  </div>
+  <!-- Designer and preview share one slot; the designer iframe points
+       at the designer server the Rust side started on 8090. -->
+  <iframe id="designer" src="http://127.0.0.1:8090/" title="designer"></iframe>
+  <iframe id="preview" title="engine preview" hidden></iframe>
+<script src="main.js"></script>
+</body>
+</html>

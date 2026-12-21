@@ -1,0 +1,6 @@
+[
+  {"item": "Widget", "qty": 3, "price": "9.90"},
+  {"item": "Gadget", "qty": 1, "price": "24.50"},
+  {"item": "Gizmo", "qty": 12, "price": "1.20"},
+  {"item": "Doodad", "qty": 2, "price": "7.75"}
+]

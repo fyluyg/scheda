@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: in-memory model data source (sc_report_add_datasource_model +
+  sc_datasource_model_add_row). The C++ sample injects a typed table
+  (name: string, qty: number, active: bool) plus one JSON row.
+  Expected data source: "items".
+-->
+<Report name="ModelData">
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <DataHeader geometry="0,0,400,24">
+      <Text geometry="0,0,150,24" content="Name" fontBold="true"/>
+      <Text geometry="160,0,80,24" content="Qty" fontBold="true"/>
+      <Text geometry="250,0,80,24" content="Active" fontBold="true"/>
+    </DataHeader>
+    <Data geometry="0,0,400,24" datasource="items">
+      <Text geometry="0,0,150,24" content="$D{name}"/>
+      <Text geometry="160,0,80,24" content="$D{qty}"/>
+      <Text geometry="250,0,80,24" content="$D{active}"/>
+    </Data>
+    <ReportFooter geometry="0,0,400,24">
+      <Text geometry="0,0,150,24" content="Total qty"/>
+      <Text geometry="160,0,80,24" content="$V{sum(qty)}"/>
+    </ReportFooter>
+  </Page>
+</Report>

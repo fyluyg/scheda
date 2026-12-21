@@ -1,0 +1,8 @@
+//********************************************************************
+/// Scheda MFC demo resource script.
+///
+/// No toolbar/bitmap resources: the frame builds its text-only toggle
+/// button in code (mfc_demo.cpp), so this file only carries the
+/// resource header.
+//********************************************************************
+#include "resource.h"

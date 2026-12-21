@@ -1,0 +1,1436 @@
+/* scheda designer stylesheet (served at /style.css). */
+:root {
+        --bg: #eef1f4;
+        --panel: #fff;
+        --line: #d7dce2;
+        --ink: #1f2933;
+        --muted: #6b7280;
+        --accent: #2563eb;
+        --sel: #cfe0ff;
+        --grid: #e5e9ee;
+}
+
+* {
+        box-sizing: border-box;
+}
+
+body {
+        margin: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        font-size: 13px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+}
+
+header {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 12px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
+        flex-wrap: wrap;
+}
+
+header h1 {
+        font-size: 14px;
+        margin: 0 8px 0 0;
+        font-weight: 700;
+}
+
+header .sep {
+        width: 1px;
+        height: 20px;
+        background: var(--line);
+        margin: 0 2px;
+}
+
+/* Toolbar buttons stay a touch tighter than panel buttons. The fixed
+   height + flex centring pins every button to one size regardless of
+   glyph fallback fonts (the arrow glyphs U+21D0.. get a taller line box
+   under some system fonts, which would otherwise bulge those buttons). */
+header button {
+        padding: 0 9px;
+        height: 30px;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+}
+
+/* Segmented tool groups (align / distribute / undo-redo / front-back):
+   the buttons fuse into one compact strip — only the outer corners stay
+   rounded, the shared borders collapse, and the padding shrinks while
+   keeping the full button height. */
+header .tgroup {
+        display: inline-flex;
+}
+header .tgroup button {
+        border-radius: 0;
+        padding: 0 7px;
+        margin-left: -1px;
+}
+header .tgroup button:first-child {
+        border-radius: 6px 0 0 6px;
+        margin-left: 0;
+}
+header .tgroup button:last-child {
+        border-radius: 0 6px 6px 0;
+}
+header .tgroup button:hover {
+        position: relative;
+        z-index: 1;
+}
+
+/* zoom input + % label kept tight together inside the toolbar */
+header .zoomwrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 1px;
+}
+header .zoomwrap label {
+        font-size: 12px;
+        color: var(--muted);
+}
+header .zoomwrap input {
+        height: 30px;
+        padding: 0 4px;
+}
+
+button,
+select {
+        font: inherit;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 6px 10px;
+        cursor: pointer;
+        color: var(--ink);
+}
+
+button:hover {
+        background: #f3f6f9;
+}
+
+button.primary {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+}
+
+button.primary:hover {
+        background: #1d4ed8;
+}
+
+button:disabled {
+        opacity: .45;
+        cursor: default;
+}
+
+button.tab {
+        border-radius: 6px;
+}
+
+button.tab.active {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+}
+
+button {
+        transition: background-color .15s ease, border-color .15s ease,
+                color .15s ease, box-shadow .15s ease, opacity .15s ease;
+}
+
+.tnode,
+.chip,
+.dschip,
+button.lband,
+button.lwidget {
+        transition: background-color .15s ease, border-color .15s ease,
+                box-shadow .15s ease, color .15s ease;
+}
+
+#canvas {
+        transition: box-shadow .2s ease;
+}
+
+/* ghost outline shown while placing an item (click-to-place or DnD) */
+#ghost {
+        pointer-events: none;
+        fill: #e8f0fe;
+        fill-opacity: .45;
+        stroke: #2563eb;
+        stroke-width: 1.4;
+        stroke-dasharray: 6, 3;
+}
+
+/* band under the pointer while placing / dragging across bands */
+.drop-target {
+        pointer-events: none;
+        fill: #2563eb;
+        fill-opacity: .08;
+        stroke: #2563eb;
+        stroke-width: 1.6;
+        stroke-dasharray: none;
+}
+
+#status {
+        margin-left: auto;
+        color: var(--muted);
+        font-size: 12px;
+        max-width: 42%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+}
+
+#status.error {
+        color: #c0392b;
+}
+
+main {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 230px 5px 1fr 5px 280px;
+        min-height: 0;
+}
+
+.resizer {
+        cursor: col-resize;
+        background: transparent;
+        z-index: 6;
+        position: relative;
+}
+
+.resizer:hover,
+.resizer.dragging {
+        background: var(--accent);
+        opacity: .45;
+}
+
+.resizer.dragging {
+        cursor: col-resize;
+}
+
+aside {
+        background: var(--panel);
+        overflow: auto;
+        padding: 10px;
+}
+
+#treePanel {
+        border-right: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        padding: 8px;
+}
+
+#rightPanel {
+        border-left: 1px solid var(--line);
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+}
+
+aside h3 {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        color: var(--muted);
+        margin: 4px 8px 8px;
+}
+
+/* left panel: Objects on top, Bands/Widgets tabs below */
+#objectsPane {
+        flex: 0 0 30%;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        padding-bottom: 2px;
+}
+
+#objectsPane #tree {
+        flex: 1;
+        overflow: auto;
+}
+
+#palettePane {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        padding-top: 2px;
+}
+
+#palettePane .ltabs {
+        flex: none;
+}
+
+#palettePane .lpane {
+        flex: 1;
+}
+
+/* horizontal (row) splitters inside the side panels: a thin visible
+   line by default (drag targets that only appear on hover are easy to
+   miss), accent-coloured while hovered or dragged */
+.hresizer {
+        flex: none;
+        height: 7px;
+        cursor: row-resize;
+        background: linear-gradient(to bottom,
+                transparent 3px, var(--line) 3px, var(--line) 4px,
+                transparent 4px);
+        z-index: 6;
+        position: relative;
+}
+
+.hresizer:hover,
+.hresizer.dragging {
+        background: linear-gradient(to bottom,
+                transparent 2px, var(--accent) 2px, var(--accent) 5px,
+                transparent 5px);
+        opacity: .8;
+}
+
+/* left palette tabs (Bands / Widgets): classic tab-bar look, the active
+   tab underlines in accent colour and fuses with the bar border */
+.ltabs {
+        display: flex;
+        gap: 2px;
+        border-bottom: 2px solid var(--line);
+        margin-bottom: 6px;
+}
+
+button.ltab {
+        flex: none;
+        padding: 5px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        border: none;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -2px;
+        background: transparent;
+        color: var(--muted);
+        border-radius: 0;
+        cursor: pointer;
+}
+
+button.ltab.active {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+}
+
+/* palette view toggle (grid / list) */
+button.vbtn {
+        flex: none;
+        width: 26px;
+        padding: 4px 0;
+        font-size: 13px;
+        line-height: 1;
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--muted);
+        border-radius: 6px;
+        cursor: pointer;
+}
+
+button.vbtn.active {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+}
+
+/* palette view switch: one button opening a small popup menu. The menu
+   is a plain option list — future entries can be appended before/after
+   the existing buttons, and groups separated by <div class="vsep">. */
+.vmenu {
+        position: relative;
+        flex: none;
+        margin-left: auto;
+}
+.vmenu-pop {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 4px);
+        z-index: 50;
+        display: flex;
+        flex-direction: column;
+        min-width: 116px;
+        padding: 3px;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, .12);
+}
+.vmenu-pop .vsep {
+        height: 1px;
+        background: var(--line);
+        margin: 3px 4px;
+}
+button.vopt {
+        padding: 5px 8px;
+        font-size: 12px;
+        text-align: left;
+        border: none;
+        background: transparent;
+        color: var(--ink);
+        border-radius: 4px;
+        cursor: pointer;
+}
+button.vopt:hover {
+        background: var(--bg);
+}
+button.vopt.active {
+        color: var(--accent);
+        font-weight: 600;
+}
+
+/* grid (icon) palette layout */
+.palette.grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        align-content: start;
+}
+
+.palette.grid .lgroup {
+        grid-column: 1 / -1;
+}
+
+.palette.grid button.lband {
+        align-items: center;
+        text-align: center;
+        padding: 7px 2px;
+}
+
+.palette.grid button.lband .desc {
+        display: none;
+}
+
+.palette.grid button.lwidget {
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        text-align: center;
+        padding: 7px 2px;
+}
+
+.palette.grid button.lwidget .meta {
+        align-items: center;
+}
+
+.palette.grid button.lwidget .desc {
+        display: none;
+}
+
+.lpane {
+        flex: 1;
+        overflow: auto;
+        min-height: 0;
+}
+
+/* band palette entries */
+.lgroup {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        color: var(--muted);
+        margin: 10px 2px 4px;
+}
+
+button.lband {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        width: 100%;
+        text-align: left;
+        padding: 6px 9px;
+        margin-bottom: 4px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #fff;
+        cursor: pointer;
+}
+
+button.lband:hover {
+        border-color: var(--accent);
+        background: #f4f8ff;
+}
+
+button.lband .name {
+        font-size: 12px;
+        font-weight: 600;
+        color: #1f2937;
+}
+
+button.lband .desc {
+        font-size: 10px;
+        color: var(--muted);
+}
+
+/* widget palette entries */
+button.lwidget {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        text-align: left;
+        padding: 6px 9px;
+        margin-bottom: 4px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #fff;
+        cursor: pointer;
+}
+
+button.lwidget:hover {
+        border-color: var(--accent);
+        background: #f4f8ff;
+}
+
+button.lwidget.active {
+        border-color: var(--accent);
+        background: #e8f0fe;
+        box-shadow: 0 0 0 1px var(--accent) inset;
+}
+
+button.lwidget .ico {
+        width: 26px;
+        height: 26px;
+        flex: none;
+        border-radius: 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        background: #eef2f6;
+        color: #374151;
+}
+
+button.lwidget .meta {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+}
+
+button.lwidget .name {
+        font-size: 12px;
+        font-weight: 600;
+        color: #1f2937;
+}
+
+button.lwidget .desc {
+        font-size: 10px;
+        color: var(--muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+}
+
+#tree {
+        font-size: 12px;
+}
+
+.tnode {
+        padding: 3px 6px;
+        border-radius: 4px;
+        cursor: pointer;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+}
+
+.tnode:hover {
+        background: #f3f6f9;
+}
+
+.tnode.selected {
+        background: var(--sel);
+        color: #1d4ed8;
+        font-weight: 600;
+}
+
+.tnode.child {
+        margin-left: 16px;
+}
+
+.tnode .kind {
+        color: var(--muted);
+        font-size: 10px;
+        margin-left: 6px;
+}
+
+#canvasWrap {
+        overflow: auto;
+        position: relative;
+        background: #dfe3e8;
+}
+
+#canvasHost {
+        position: relative;
+        margin: 20px auto;
+        width: max-content;
+        display: grid;
+        grid-template-columns: 18px auto;
+        grid-template-rows: 18px auto;
+}
+
+/* page rulers: 18px canvas strips drawn by drawRulers() in canvas.js */
+#rulerCorner {
+        grid-row: 1;
+        grid-column: 1;
+        background: #e8ecf1;
+        border-right: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+}
+
+#rulerTop {
+        grid-row: 1;
+        grid-column: 2;
+        display: block;
+        background: #e8ecf1;
+        border-bottom: 1px solid var(--line);
+}
+
+#rulerLeft {
+        grid-row: 2;
+        grid-column: 1;
+        display: block;
+        background: #e8ecf1;
+        border-right: 1px solid var(--line);
+}
+
+#canvas {
+        grid-row: 2;
+        grid-column: 2;
+        background: #fff;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, .18);
+        display: block;
+}
+
+#canvas.placing * {
+        cursor: crosshair !important;
+}
+
+#previewHost {
+        position: absolute;
+        inset: 0;
+        background: var(--bg);
+        display: none;
+        z-index: 5;
+}
+
+#previewBar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
+}
+
+#previewBar span.info {
+        font-size: 12px;
+        color: var(--muted);
+        margin-right: auto;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+}
+
+#previewBar button {
+        padding: 4px 10px;
+        font-size: 12px;
+}
+
+#previewFrameWrap {
+        flex: 1;
+        min-height: 0;
+        position: relative;
+}
+
+#previewHost iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+}
+
+#propsPanel {
+        flex: 1;
+        overflow: auto;
+        padding: 10px;
+        border-bottom: 1px solid var(--line);
+}
+
+#dataPanel {
+        flex: 1.2;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        padding: 8px 10px 10px;
+        background: #fbfcfd;
+        min-height: 0;
+}
+
+/* right panel tabs (Data sources / Connections / Queries) */
+.dtabs {
+        display: flex;
+        gap: 2px;
+        border-bottom: 2px solid var(--line);
+        flex: none;
+}
+
+button.dtab {
+        flex: 1;
+        padding: 6px 4px;
+        font-size: 11px;
+        font-weight: 600;
+        border: none;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -2px;
+        background: transparent;
+        color: var(--muted);
+        border-radius: 0;
+        cursor: pointer;
+}
+
+button.dtab.active {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+}
+
+#dtabPane {
+        flex: 0 0 45%;
+        min-height: 0;
+        overflow: hidden;
+        margin-top: 6px;
+}
+
+.dpane {
+        height: 100%;
+        overflow: auto;
+}
+
+#scriptPane {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        /* Reserve the scrollbar gutter even when no scrollbar is shown,
+           so opening the function list never squeezes the editor width. */
+        scrollbar-gutter: stable;
+        padding-top: 4px;
+}
+
+/* Scripts sub-tabs: Report (template scripts) / Library (shared) */
+.stabs {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        border-bottom: 2px solid var(--line);
+        margin-bottom: 6px;
+}
+
+button.stab {
+        flex: none;
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 600;
+        border: none;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -2px;
+        background: transparent;
+        color: var(--muted);
+        border-radius: 0;
+        cursor: pointer;
+}
+
+button.stab.active {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+}
+
+.fncount {
+        flex: 1;
+        text-align: right;
+        font-size: 10px;
+        color: var(--muted);
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+
+.copybar {
+        display: flex;
+        gap: 6px;
+        margin-top: 6px;
+}
+
+.copybar button {
+        flex: 1;
+        padding: 3px 4px;
+        font-size: 10px;
+}
+
+/* Function overview (library / report / builtin) */
+.fnoview {
+        margin-top: 8px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #fff;
+}
+
+/* The 70 builtin chips would otherwise stretch the whole script pane
+   (its scrollbar squeezes the textarea by ~15px); the list scrolls in
+   place instead, so the editor above keeps a stable width. */
+.fnoview #fnList {
+        max-height: 180px;
+        overflow: auto;
+        padding: 2px 0;
+}
+
+.fnoview summary {
+        cursor: pointer;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--muted);
+        padding: 6px 8px;
+        user-select: none;
+}
+
+.fnoview summary:hover {
+        color: var(--ink);
+}
+
+.fngroup {
+        margin: 0 8px 8px;
+}
+
+.fngroup .fngtitle {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        color: var(--muted);
+        margin: 6px 0 4px;
+}
+
+.fnchip {
+        display: inline-block;
+        margin: 0 4px 4px 0;
+        padding: 2px 7px;
+        font-size: 11px;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        background: #eef3fb;
+        color: #2b5aa7;
+        border: 1px solid #d7e3f5;
+        border-radius: 10px;
+        cursor: pointer;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        vertical-align: middle;
+}
+
+.fnchip:hover {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+}
+
+.fnchip.builtin {
+        background: #f3f4f6;
+        color: #4b5563;
+        border-color: #e5e7eb;
+}
+
+.fnempty {
+        font-size: 11px;
+        color: var(--muted);
+        font-style: italic;
+}
+
+.prow {
+        display: grid;
+        grid-template-columns: 110px 1fr;
+        gap: 6px;
+        margin-bottom: 7px;
+        align-items: center;
+}
+
+.prow label {
+        font-size: 12px;
+        color: var(--muted);
+        text-align: right;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+}
+
+.prow input[type=text],
+.prow input[type=number],
+.prow select {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 4px 6px;
+        font: inherit;
+        background: #fff;
+}
+
+.prow input[type=color] {
+        width: 100%;
+        height: 26px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 1px;
+        background: #fff;
+}
+
+.prow input[type=checkbox] {
+        width: 16px;
+        height: 16px;
+        justify-self: start;
+}
+
+#dataText {
+        width: 100%;
+        height: 96px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 6px;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        font-size: 11px;
+        resize: none;
+        background: #fff;
+}
+
+.chip {
+        display: inline-block;
+        background: #e8f0fe;
+        color: #1d4ed8;
+        border-radius: 10px;
+        padding: 2px 9px;
+        margin: 4px 4px 0 0;
+        font-size: 11px;
+        cursor: pointer;
+}
+
+.chip:hover {
+        background: #d2e3fc;
+}
+
+.empty {
+        color: var(--muted);
+        font-size: 12px;
+        padding: 12px 8px;
+        text-align: center;
+}
+
+/* item palette (widget toolbar) */
+button.itemBtn {
+        padding: 6px 9px;
+        font-weight: 600;
+}
+
+button.itemBtn.active {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+}
+
+/* named data sources + connections/queries */
+.dschip {
+        display: inline-block;
+        background: #e8f0fe;
+        color: #1d4ed8;
+        border-radius: 10px;
+        padding: 2px 4px 2px 9px;
+        margin: 3px 4px 0 0;
+        font-size: 11px;
+        cursor: pointer;
+}
+
+.dschip.active {
+        background: var(--accent);
+        color: #fff;
+}
+
+.dschip.add {
+        background: #e8f7ec;
+        color: #1e7d3a;
+}
+
+.dschip .dsdel {
+        margin-left: 4px;
+        padding: 0 5px;
+        border-radius: 8px;
+        font-weight: 700;
+}
+
+.dschip .dsdel:hover {
+        background: rgba(192, 57, 43, .25);
+        color: #c0392b;
+}
+
+.cfrow {
+        display: grid;
+        grid-template-columns: 76px 1fr;
+        gap: 4px;
+        margin-bottom: 5px;
+        align-items: center;
+}
+
+.cfrow label {
+        font-size: 11px;
+        color: var(--muted);
+        text-align: right;
+}
+
+.cfrow input,
+.cfrow select,
+.cfrow textarea {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 3px 6px;
+        font: inherit;
+        font-size: 11px;
+        background: #fff;
+}
+
+.cfrow textarea {
+        height: 56px;
+        resize: none;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+
+.cfbtns {
+        display: flex;
+        gap: 6px;
+        margin-top: 6px;
+}
+
+.cfbtns button {
+        flex: 1;
+        padding: 4px 8px;
+        font-size: 11px;
+}
+/* ─── data panel enrichment (grid / summary / error bar) ─────────── */
+.dataPanel .sec,
+#dataPanel .sec {
+        margin-bottom: 12px;
+}
+
+#dataPanel h3 {
+        margin: 8px 0 6px;
+        font-size: 12px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: .4px;
+}
+
+.dsviewbar {
+        display: flex;
+        gap: 4px;
+        margin: 8px 0 6px;
+}
+
+button.dsview {
+        padding: 3px 12px;
+        font-size: 11px;
+        border-radius: 12px;
+        background: #f0f3f6;
+        border: 1px solid var(--line);
+        color: var(--muted);
+}
+
+button.dsview.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+}
+
+.dssummary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        align-items: center;
+        margin-bottom: 6px;
+}
+
+.dssummary .dscount {
+        font-size: 11px;
+        color: var(--muted);
+        margin-right: 4px;
+}
+
+.typebadge {
+        font-size: 10px;
+        border-radius: 8px;
+        padding: 1px 7px;
+        background: #eef1f4;
+        color: var(--muted);
+        cursor: default;
+}
+
+.typebadge.num {
+        background: #e0edff;
+        color: #1d4ed8;
+}
+
+.typebadge.str {
+        background: #eceff3;
+        color: #55606e;
+}
+
+.typebadge.bool {
+        background: #e3f6ec;
+        color: #15803d;
+}
+
+.typebadge.mix,
+.typebadge.null {
+        background: #fdf0e3;
+        color: #b45309;
+}
+
+.dserror {
+        background: #fdecec;
+        border: 1px solid #f5c6c6;
+        color: #b91c1c;
+        font-size: 11px;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        border-radius: 6px;
+        padding: 6px 8px;
+        margin-bottom: 6px;
+        white-space: pre-wrap;
+}
+
+.dsgrid {
+        max-height: 220px;
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        margin-bottom: 8px;
+        background: #fff;
+}
+
+table.dsgridtable {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 11px;
+}
+
+table.dsgridtable th {
+        position: sticky;
+        top: 0;
+        background: #f4f6f8;
+        color: var(--ink);
+        font-weight: 600;
+        text-align: left;
+        padding: 4px 8px;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+}
+
+table.dsgridtable td {
+        padding: 3px 8px;
+        border-bottom: 1px solid #eef1f4;
+        white-space: nowrap;
+        cursor: pointer;
+}
+
+table.dsgridtable td:hover {
+        background: var(--sel);
+}
+
+table.dsgridtable th.idx,
+table.dsgridtable td.idx {
+        color: var(--muted);
+        text-align: right;
+        width: 2.2em;
+        cursor: default;
+}
+
+table.dsgridtable td.cell-num {
+        color: #1d4ed8;
+        font-variant-numeric: tabular-nums;
+}
+
+table.dsgridtable td.cell-bool {
+        color: #15803d;
+}
+
+table.dsgridtable td.cell-null {
+        color: #b0b7c0;
+}
+
+.dsgridnote {
+        font-size: 10px;
+        color: var(--muted);
+        padding: 3px 8px 6px;
+}
+
+.chip-num {
+        background: #e0edff;
+        color: #1d4ed8;
+}
+
+.chip-bool {
+        background: #e3f6ec;
+        color: #15803d;
+}
+
+.chip-mix {
+        background: #fdf0e3;
+        color: #b45309;
+}
+
+/* fx button on the printWhen row */
+.pxrow {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+}
+
+.pxrow input {
+        flex: 1;
+        min-width: 0;
+}
+
+button.fxbtn {
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 700;
+        border-radius: 5px;
+        background: #f0f3f6;
+        color: var(--accent);
+        border: 1px solid var(--line);
+}
+
+button.fxbtn:hover {
+        background: var(--sel);
+}
+
+/* ─── condition builder modal ────────────────────────────────────── */
+.condoverlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, .45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+}
+
+.condbox {
+        background: var(--panel);
+        border-radius: 10px;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, .25);
+        width: 560px;
+        max-width: 92vw;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+}
+
+.condtitle {
+        font-weight: 700;
+        font-size: 14px;
+        margin-bottom: 2px;
+}
+
+.condrows {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        max-height: 220px;
+        overflow: auto;
+}
+
+.condrow {
+        display: grid;
+        grid-template-columns: 1fr 110px 1fr 26px;
+        gap: 6px;
+        align-items: center;
+}
+
+.condrow select,
+.condrow input {
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        padding: 4px 6px;
+        font: inherit;
+        font-size: 12px;
+        width: 100%;
+        background: #fff;
+}
+
+.condrow button {
+        padding: 2px 0;
+        color: #b91c1c;
+        border: none;
+        background: none;
+        font-size: 14px;
+}
+
+.condbtns {
+        display: flex;
+        gap: 6px;
+}
+
+.condbtns button {
+        font-size: 11px;
+        padding: 4px 12px;
+        background: #f0f3f6;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        color: var(--accent);
+}
+
+.condfns {
+        display: grid;
+        grid-template-columns: 200px 1fr auto;
+        gap: 6px;
+        align-items: center;
+}
+
+.condfns select {
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        padding: 4px 6px;
+        font: inherit;
+        font-size: 12px;
+        background: #fff;
+}
+
+.fnhelp {
+        font-size: 11px;
+        color: var(--muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+}
+
+.condfns button {
+        font-size: 11px;
+        padding: 4px 10px;
+}
+
+.condplab {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 4px;
+}
+
+textarea.condexpr {
+        width: 100%;
+        min-height: 64px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 8px;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        font-size: 12px;
+        resize: vertical;
+        background: #fbfcfe;
+}
+
+.condfoot {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 4px;
+}
+
+.condfoot button.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+        font-weight: 600;
+}
+/* ─── global scripts editor ──────────────────────────────────────── */
+.scriptbar {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-bottom: 6px;
+}
+
+.scriptbar button {
+        padding: 2px 8px;
+        font-size: 11px;
+        line-height: 1.4;
+}
+
+.scriptbar span {
+        flex: 1;
+        text-align: center;
+        font-size: 11px;
+        color: var(--muted);
+}
+
+#scriptText {
+        width: 100%;
+        min-height: 96px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 6px 8px;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        font-size: 11px;
+        line-height: 1.5;
+        resize: vertical;
+        background: #fbfcfe;
+        color: var(--ink);
+}
+
+#scriptText:disabled {
+        background: #f2f4f7;
+        color: var(--muted);
+}
+
+#scriptSaveBtn {
+        margin-top: 6px;
+        width: 100%;
+        padding: 4px 8px;
+        font-size: 11px;
+}
+
+/* Print channel: the preview iframe is handed to window printing, so
+   the app chrome around it must vanish on paper. */
+@media print {
+        header,
+        #treePanel,
+        #leftResizer,
+        #rightResizer,
+        #rightPanel,
+        #canvasHost,
+        #previewBar {
+                display: none !important;
+        }
+
+        #canvasWrap {
+                overflow: visible;
+        }
+
+        #previewHost {
+                position: static;
+                inset: auto;
+                display: flex !important;
+                z-index: auto;
+        }
+
+        #previewFrameWrap {
+                min-height: 0;
+        }
+
+        #previewHost iframe {
+                width: 100%;
+                height: 100vh;
+                border: 0;
+        }
+}

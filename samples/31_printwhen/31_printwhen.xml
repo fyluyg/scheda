@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: conditional formatting via printWhen. The "HIGH" note only prints
+  when the row's quantity is 3 or more.
+-->
+<Report name="PrintWhen">
+  <Font id="cell" name="sans-serif" size="10"/>
+  <Style name="hdr" foreground="#FFFFFF" backgroundColor="#34495E" backgroundMode="1" halign="hcenter" valign="vcenter" borders="all" borderColor="#D0D7DE" borderLineSize="1"/>
+  <Style name="cell" valign="vcenter" borders="all" borderColor="#D0D7DE" borderLineSize="1"/>
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <DataHeader geometry="0,0,515,20">
+      <Text geometry="0,0,240,20" content="Item" style="hdr" font="cell"/>
+      <Text geometry="240,0,135,20" content="Qty" style="hdr" font="cell"/>
+      <Text geometry="375,0,140,20" content="Note" style="hdr" font="cell"/>
+    </DataHeader>
+    <Data geometry="0,0,515,24" datasource="orders" zebra="true" zebraColor="#F6F8FA">
+      <Text geometry="0,0,240,24" content="$D{name}" style="cell" font="cell"/>
+      <Text geometry="240,0,135,24" content="$D{qty}" style="cell" font="cell" halign="hcenter"/>
+      <Text geometry="375,0,140,24" content="HIGH" font="cell" halign="hcenter" foreground="#C0392B" printWhen="$D{qty} &gt;= 3"/>
+    </Data>
+  </Page>
+</Report>

@@ -1,0 +1,114 @@
+;********************************************************************
+; Copyright (C) 2026   scheda authors
+; SPDX-License-Identifier: MIT
+;
+; \file        scheda.def
+; \brief       Windows export surface for the shared engine library
+;              (scheda.dll). The C ABI sources carry no
+;              __declspec(dllexport) annotations, so this module
+;              definition file is the export list: every C ABI
+;              function declared in include/scheda.h is a real
+;              exported symbol. This is what lets C# P/Invoke
+;              (demos/gui/wpf) and Rust FFI (demos/gui/tauri,
+;              demos/gui/gpui) bind scheda.dll.
+;
+;              KEEP IN SYNC WITH include/scheda.h: when a new C ABI
+;              function is added to the header, add it here too.
+;
+; \version     v0.1.0
+; \author      fylu
+; \date        2026-12-16
+;
+;-------------------------------------------------------------------
+; Change History:
+; <Date> |       <Version>      |       <Author>       |       <Description>
+;-------------------------------------------------------------------
+; 2026-12-16 | 0.1.0 | fylu | Initial version
+;********************************************************************
+EXPORTS
+    sc_datasource_model_add_row
+    sc_datasource_model_add_row_json
+    sc_model_add_band
+    sc_model_add_item
+    sc_model_align_items
+    sc_model_duplicate_item
+    sc_model_move_band
+    sc_model_move_item
+    sc_model_move_item_to_band
+    sc_model_remove
+    sc_model_remove_connection
+    sc_model_remove_query
+    sc_model_set_connection
+    sc_model_set_geometry
+    sc_model_set_prop
+    sc_model_set_query
+    sc_model_set_scripts
+    sc_page_chart_at
+    sc_page_chart_category
+    sc_page_chart_count
+    sc_page_chart_series
+    sc_page_image_at
+    sc_page_image_count
+    sc_page_shape_at
+    sc_page_shape_count
+    sc_page_size
+    sc_page_text_at
+    sc_page_text_count
+    sc_report_add_datasource
+    sc_report_add_datasource_csv_file
+    sc_report_add_datasource_json
+    sc_report_add_datasource_json_file
+    sc_report_add_datasource_mariadb
+    sc_report_add_datasource_model
+    sc_report_add_datasource_mysql
+    sc_report_add_datasource_postgresql
+    sc_report_add_datasource_sqlite_file
+    sc_report_close
+    sc_report_datasource_name
+    sc_report_eval
+    sc_report_export_html
+    sc_report_export_pdf
+    sc_report_export_pdf_string
+    sc_report_export_pdf_string_cairo
+    sc_report_export_png
+    sc_report_export_png_string
+    sc_report_export_png_string_cairo
+    sc_report_export_preview_html
+    sc_report_export_svg
+    sc_report_export_svg_string
+    sc_report_get_export_param
+    sc_report_last_error
+    sc_report_list_option
+    sc_report_list_option_count
+    sc_report_load_file
+    sc_report_load_model_json
+    sc_report_load_string
+    sc_report_model_json
+    sc_report_model_schema
+    sc_report_open
+    sc_report_page
+    sc_report_page_count
+    sc_report_parameter_count
+    sc_report_parameter_info
+    sc_report_print
+    sc_report_register_element_alias
+    sc_report_render
+    sc_report_render_html_string
+    sc_report_render_preview_html_page
+    sc_report_render_preview_html_string
+    sc_report_save_string
+    sc_report_seed_demo_data
+    sc_report_set_cjk_font_path
+    sc_report_set_export_param
+    sc_report_set_hooks
+    sc_report_set_html_processor
+    sc_report_set_language
+    sc_report_set_parameter
+    sc_report_set_pdfa
+    sc_report_set_png_font_path
+    sc_report_set_script_engine
+    sc_report_set_script_prefix
+    sc_report_set_template_key
+    sc_report_set_variable
+    sc_report_set_xml_extension
+    sc_report_version

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: charts. Each <Chart> evaluates category/series/value expressions
+  over the whole row set (ReportFooter) and the backends draw bar / line /
+  pie charts. Multi-series grouping, stacked bars and horizontal bars are
+  shown in the second row. The depth attribute (0-100) switches on the
+  pseudo-3D look (top/side faces, ribbons, cylinders, extruded pie);
+  depth="0" (or omitted) renders the flat chart unchanged.
+-->
+<Report name="Chart">
+  <Font id="cell" name="sans-serif" size="10"/>
+  <Style name="hdr" foreground="#FFFFFF" backgroundColor="#34495E" backgroundMode="1" halign="hcenter" valign="vcenter" borders="all" borderColor="#D0D7DE" borderLineSize="1"/>
+  <Style name="cell" valign="vcenter" borders="all" borderColor="#D0D7DE" borderLineSize="1"/>
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <DataHeader geometry="0,0,515,20">
+      <Text geometry="0,0,120,20" content="Category" style="hdr" font="cell"/>
+      <Text geometry="120,0,160,20" content="Item" style="hdr" font="cell"/>
+      <Text geometry="280,0,110,20" content="Region" style="hdr" font="cell"/>
+      <Text geometry="390,0,125,20" content="Amount" style="hdr" font="cell"/>
+    </DataHeader>
+    <Data geometry="0,0,515,24" datasource="spend" zebra="true" zebraColor="#F6F8FA">
+      <Text geometry="0,0,120,24" content="$D{category}" style="cell" font="cell"/>
+      <Text geometry="120,0,160,24" content="$D{item}" style="cell" font="cell"/>
+      <Text geometry="280,0,110,24" content="$D{region}" style="cell" font="cell"/>
+      <Text geometry="390,0,125,24" content="$D{amount}" style="cell" font="cell" halign="hcenter"/>
+    </Data>
+    <ReportFooter geometry="0,0,515,455">
+      <Chart geometry="0,0,165,145" type="bar" title="By category" category="$D{category}" value="$D{amount}" seriesColor="#3498DB" depth="30"/>
+      <Chart geometry="175,0,165,145" type="line" title="Trend" category="$D{item}" value="$D{amount}" seriesColor="#E74C3C" depth="25"/>
+      <Chart geometry="350,0,165,145" type="pie" title="Share" category="$D{category}" value="$D{amount}" seriesColor="#2ECC71" depth="30"/>
+      <Chart geometry="0,155,165,145" type="bar" title="By region" category="$D{category}" series="$D{region}" value="$D{amount}" seriesColor="#3498DB" depth="30"/>
+      <Chart geometry="175,155,165,145" type="stacked_bar" title="Stacked" category="$D{category}" series="$D{region}" value="$D{amount}" seriesColor="#E67E22" depth="30"/>
+      <Chart geometry="350,155,165,145" type="horizontal_bar" title="Horizontal" category="$D{category}" series="$D{region}" value="$D{amount}" seriesColor="#9B59B6" depth="30"/>
+      <Chart geometry="0,310,165,145" type="scatter" title="Scatter" category="$D{item}" value="$D{amount}" seriesColor="#E74C3C" depth="30"/>
+    </ReportFooter>
+  </Page>
+</Report>

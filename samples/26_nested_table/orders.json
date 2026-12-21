@@ -1,0 +1,8 @@
+[
+  {"order": "A-101", "item": "Widget", "amount": 120, "qty": 3},
+  {"order": "A-102", "item": "Gadget", "amount": 80, "qty": 2},
+  {"order": "B-201", "item": "Sprocket", "amount": 45, "qty": 5},
+  {"order": "B-202", "item": "Flange", "amount": 200, "qty": 4},
+  {"order": "C-301", "item": "Bolt kit", "amount": 60, "qty": 6},
+  {"order": "C-302", "item": "Bearing", "amount": 95, "qty": 1}
+]

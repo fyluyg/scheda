@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: TableItem summary row. A Column with summary="sum|avg|min|max|
+  count" appends one bold total row at the table bottom, aggregating the
+  row set (the whole row set in a ReportFooter table). The table box must
+  leave room for the extra row: the data-row capacity formula is
+  unchanged, so a summary row only renders when it fits below the data
+  rows. The leading un-aggregated column carries the summaryLabel.
+-->
+<Report name="TableSummary">
+  <Font id="cell" name="sans-serif" size="10"/>
+  <Style name="hdr" foreground="#FFFFFF" backgroundColor="#34495E" backgroundMode="1" halign="hcenter" valign="vcenter" borders="all" borderColor="#D0D7DE" borderLineSize="1"/>
+  <Style name="cell" valign="vcenter" borders="all" borderColor="#D0D7DE" borderLineSize="1"/>
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <ReportHeader geometry="0,0,515,30">
+      <Text geometry="0,0,515,30" content="Table summary row (sum / avg / min / max / count)" font="cell" halign="hcenter" valign="vcenter"/>
+    </ReportHeader>
+    <!-- The Data band feeds the row set the ReportFooter table aggregates. -->
+    <Data geometry="0,0,515,1" datasource="orders"/>
+    <ReportFooter geometry="0,0,515,220">
+      <Table geometry="0,0,515,192" rowHeight="24" zebra="true" zebraColor="#F6F8FA" summaryLabel="Total">
+        <Column header="Order" value="$D{order}" width="90"/>
+        <Column header="Item" value="$D{item}" width="100"/>
+        <Column header="Amount" value="$D{amount}" width="65" summary="sum"/>
+        <Column header="Avg" value="$D{amount}" width="65" summary="avg"/>
+        <Column header="Min" value="$D{amount}" width="65" summary="min"/>
+        <Column header="Max" value="$D{amount}" width="65" summary="max"/>
+        <Column header="Rows" value="$D{order}" width="65" summary="count"/>
+      </Table>
+      <Text geometry="0,200,515,20" content="sum=600 · avg=100 · min=45 · max=200 · count=6" font="cell" fontSize="9" foreground="#757575"/>
+    </ReportFooter>
+  </Page>
+</Report>

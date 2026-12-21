@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: drill-down navigation (plan E). An item's drill JSON carries
+  {"report": "detail.xml", "params": {"order": "$D{id}"}}; at layout time
+  the params substitute per row and the HTML backend renders the drilled
+  text as a viewer navigation link: ?report=detail.xml&order=A-7. The
+  viewer redirects that to the rendered detail template (/t/ route) and
+  keeps the extra params in the URL; plan F injects them as $P{} values.
+  SVG/PDF/PNG have no interaction and ignore the drill.
+-->
+<Report name="Drilldown">
+  <Font id="title" name="sans-serif" size="16"/>
+  <Font id="cell" name="sans-serif" size="10"/>
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <ReportHeader geometry="0,0,515,64">
+      <Text geometry="0,0,515,26" content="Order list - click an order id to drill down" font="title" halign="hcenter"/>
+      <Text geometry="0,30,515,18" content="Each order id carries a drill to detail.xml with its row id" font="cell" fontSize="9" foreground="#757575" halign="hcenter"/>
+    </ReportHeader>
+    <Data geometry="0,0,515,22" datasource="orders">
+      <Text geometry="0,0,160,22" content="$D{id}" font="cell" foreground="#1A0DAB" drill="{&quot;report&quot;: &quot;detail.xml&quot;, &quot;params&quot;: {&quot;order&quot;: &quot;$D{id}&quot;}}"/>
+      <Text geometry="170,0,345,22" content="$D{customer}" font="cell"/>
+    </Data>
+    <ReportFooter geometry="0,0,515,24">
+      <Text geometry="0,0,515,24" content="$V{count()} order(s) - click an id to open its detail page" fontSize="10" foreground="#757575"/>
+    </ReportFooter>
+  </Page>
+</Report>

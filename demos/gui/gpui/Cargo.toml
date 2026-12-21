@@ -1,0 +1,27 @@
+# scheda gpui demo: Rust GPU UI (Zed's gpui) showing the engine's
+# rendered pages as bitmaps. gpui has no web view widget, so this demo
+# is the preview-only variant (like the fb/lvgl demos): the engine
+# renders page PNGs through the C ABI and the window pages through
+# them; the designer opens in the system browser.
+#
+# NOTE: the gpui crate API moves fast — the code is written against the
+# 0.2.x line; adapt types/call signatures when bumping the version.
+
+[package]
+name = "scheda_gui_gpui"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+gpui = "0.2"
+libloading = "0.8"
+
+# gpui 0.2.2 -> zed-async-tar 0.5.0-zed -> xattr 0.2.3, which references
+# libc::ENOATTR; libc >= 0.2.159 removed that constant from Linux (glibc
+# only defines it in <attr/xattr.h> as an alias of ENODATA), so xattr
+# 0.2.3 no longer compiles. The vendored copy carries a one-line fix
+# (ENODATA on linux/android, native ENOATTR elsewhere). Upstream issue:
+# https://github.com/zed-industries/gpui/issues/219 — drop this patch when
+# gpui bumps its async-tar dependency.
+[patch.crates-io]
+xattr = { path = "vendor/xattr" }

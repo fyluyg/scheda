@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: JSON data source loaded through sc_report_add_datasource_json_file.
+  Expected data source: "customers" (see 05_json.json).
+-->
+<Report name="JsonData">
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <DataHeader geometry="0,0,515,20">
+      <Text geometry="0,0,200,20" content="Name" bold="true" foreground="#FFFFFF" backgroundColor="#34495E" backgroundMode="1" halign="hcenter" valign="vcenter" borders="all" borderColor="#D0D7DE" borderLineSize="1"/>
+      <Text geometry="200,0,200,20" content="Phone" bold="true" foreground="#FFFFFF" backgroundColor="#34495E" backgroundMode="1" halign="hcenter" valign="vcenter" borders="all" borderColor="#D0D7DE" borderLineSize="1"/>
+      <Text geometry="400,0,115,20" content="City" bold="true" foreground="#FFFFFF" backgroundColor="#34495E" backgroundMode="1" halign="hcenter" valign="vcenter" borders="all" borderColor="#D0D7DE" borderLineSize="1"/>
+    </DataHeader>
+    <Data geometry="0,0,515,24" datasource="customers" zebra="true" zebraColor="#F6F8FA">
+      <Text geometry="0,0,200,24" content="$D{name}" valign="vcenter" borders="all" borderColor="#D0D7DE" borderLineSize="1"/>
+      <Text geometry="200,0,200,24" content="$D{phone}" halign="hcenter" valign="vcenter" borders="all" borderColor="#D0D7DE" borderLineSize="1"/>
+      <Text geometry="400,0,115,24" content="$D{city}" halign="hcenter" valign="vcenter" borders="all" borderColor="#D0D7DE" borderLineSize="1"/>
+    </Data>
+  </Page>
+</Report>

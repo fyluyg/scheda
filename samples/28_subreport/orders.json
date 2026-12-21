@@ -1,0 +1,4 @@
+[
+  {"order_id": "A-1001", "customer": "Acme Corp", "date": "2026-12-01"},
+  {"order_id": "A-1002", "customer": "Globex", "date": "2026-12-03"}
+]

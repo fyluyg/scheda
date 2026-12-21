@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: encrypted template (SCHEDA-SEC v1 container). The C++ host
+  packages this plain XML with core/secure_template.hpp, then loads it
+  through the C ABI with sc_report_set_template_key. Expected data
+  source: "items", columns: name, qty.
+-->
+<Report name="TemplateCrypto">
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <DataHeader geometry="0,0,515,20">
+      <Text geometry="0,0,260,20" content="Name" halign="hcenter"/>
+      <Text geometry="260,0,255,20" content="Qty" halign="hcenter"/>
+    </DataHeader>
+    <Data geometry="0,0,515,24" datasource="items" zebra="true" zebraColor="#F6F8FA">
+      <Text geometry="0,0,260,24" content="$D{name}"/>
+      <Text geometry="260,0,255,24" content="$D{qty}" halign="hcenter"/>
+    </Data>
+  </Page>
+</Report>

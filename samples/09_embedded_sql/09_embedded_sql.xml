@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: embedded SQL. The report declares its own <Connection> and <Query>
+  so no data source has to be registered from code — the engine connects and
+  runs the query lazily at render time (loading only parses the template).
+
+  The Data band references the query by name ("customers"). The SQLite path is
+  relative to this template and resolved against the template's directory.
+-->
+<Report name="EmbeddedSql">
+  <Connection name="main" driver="sqlite" path="data.db"/>
+  <Query name="customers" connection="main" sql="SELECT id, name, addr, telephone FROM customer"/>
+  <Font id="hdrFont" name="sans-serif" size="10" bold="true"/>
+  <Font id="cellFont" name="sans-serif" size="10"/>
+  <Style name="hdr" foreground="#FFFFFF" backgroundColor="#34495E" backgroundMode="1" halign="hcenter" valign="vcenter" borders="all" borderColor="#D0D7DE" borderLineSize="1"/>
+  <Style name="cell" valign="vcenter" borders="all" borderColor="#D0D7DE" borderLineSize="1"/>
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <DataHeader geometry="0,0,515,20">
+      <Text geometry="0,0,40,20" content="ID" style="hdr" font="hdrFont"/>
+      <Text geometry="40,0,120,20" content="Name" style="hdr" font="hdrFont"/>
+      <Text geometry="160,0,200,20" content="Address" style="hdr" font="hdrFont"/>
+      <Text geometry="360,0,155,20" content="Telephone" style="hdr" font="hdrFont"/>
+    </DataHeader>
+    <Data geometry="0,0,515,24" datasource="customers" zebra="true" zebraColor="#F6F8FA">
+      <Text geometry="0,0,40,24" content="$V{rowNumber}" style="cell" font="cellFont" halign="hcenter"/>
+      <Text geometry="40,0,120,24" content="$D{name}" style="cell" font="cellFont"/>
+      <Text geometry="160,0,200,24" content="$D{addr}" style="cell" font="cellFont"/>
+      <Text geometry="360,0,155,24" content="$D{telephone}" style="cell" font="cellFont" halign="hcenter"/>
+    </Data>
+  </Page>
+</Report>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: static text (no data source, no variables).
+-->
+<Report name="StaticText">
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <ReportHeader geometry="0,0,515,40">
+      <Text geometry="0,0,515,30" content="Hello, scheda!" fontSize="16" bold="true"/>
+    </ReportHeader>
+  </Page>
+</Report>

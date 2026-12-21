@@ -1,0 +1,5 @@
+[
+  {"name": "acme-widget", "amount": 1234567.891, "price": 3.14159, "ship": "2026-12-14"},
+  {"name": "beta-gadget", "amount": 89012.5, "price": 42.0, "ship": "2026-01-31"},
+  {"name": "gamma-tool", "amount": 450.25, "price": 7.25, "ship": "2026-06-01"}
+]

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Golden sample: one template exercised by every backend (SVG / PDF / PNG /
+  HTML). The layout engine produces the page set once; each backend must
+  consume it losslessly. tests/test_golden.cpp asserts
+
+    1. the layout signature (page count + primitive counts per page), and
+    2. that every backend emits its share of the primitives (image XObject /
+       <image> / red pixels / <img>, chart marks, barcode marks).
+
+  Inputs provided by the caller (see main.cpp):
+    - data source "golden" (model rows: item string, amount number);
+    - variable "gimg": a PNG data URI (1x1 red square in main.cpp).
+-->
+<Report name="Golden">
+  <Page width="400" height="500" marginLeft="20" marginTop="20" marginRight="20" marginBottom="20">
+    <Watermark text="GOLDEN" angle="-30" opacity="15" align="center"/>
+
+    <PageHeader geometry="0,0,360,56">
+      <Text geometry="0,0,200,24" content="Golden Sample" fontSize="16" bold="true"/>
+      <Shape geometry="0,26,360,1" shape="horizontalLine" strokeColor="#000000" strokeWidth="1"/>
+      <Barcode geometry="220,0,140,26" value="GOLDEN-001" symbology="code128" showText="false"/>
+    </PageHeader>
+
+    <!-- Note: the Data band geometry height is the ROW height (the band
+         repeats it per record); the tallest item here is the 40pt image. -->
+    <Data geometry="0,56,360,40" datasource="golden">
+      <Text geometry="0,0,180,22" content="Item: $D{item}" fontSize="12"/>
+      <Text geometry="190,0,170,22" content="$D{amount}" fontSize="12" halign="right"/>
+      <Image geometry="0,26,60,40" source="$V{gimg}" keepAspectRatio="true" center="true"/>
+    </Data>
+
+    <ReportFooter geometry="0,206,360,150">
+      <Chart geometry="0,0,360,150" type="bar" title="Amounts"
+             category="$D{item}" value="$D{amount}" seriesColor="#3498DB"/>
+    </ReportFooter>
+
+    <PageFooter geometry="0,440,360,20">
+      <Text geometry="0,0,360,16" content="Page $V{page}" fontSize="10" halign="center"/>
+    </PageFooter>
+  </Page>
+</Report>

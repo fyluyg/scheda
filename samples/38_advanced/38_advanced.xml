@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: stage-E enhancements. Shows
+    * style inheritance (derived -> base via basedOn),
+    * translation tables (<Translation language="zh">),
+    * right/bottom anchored items in the page footer,
+    * print spooling (sc_report_print, dryRun) and the preview Print button.
+  Expected data source: "items".
+-->
+<Report name="Advanced">
+  <Style name="base" foreground="#2C3E50" fontSize="11"/>
+  <Style name="title" basedOn="base" fontSize="18" bold="true" foreground="#1F618D"/>
+  <Style name="muted" basedOn="base" foreground="#909497"/>
+
+  <Translation language="zh">
+    <String key="Advanced report" value="高级报表"/>
+    <String key="Sales overview" value="销售概览"/>
+    <String key="Item" value="品名"/>
+    <String key="Amount" value="金额"/>
+    <String key="Total" value="合计"/>
+    <String key="Page" value="第"/>
+  </Translation>
+
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <PageHeader geometry="0,0,515,60">
+      <Text geometry="0,0,400,24" style="title" content="Advanced report"/>
+      <Text geometry="0,26,400,16" style="muted" content="Style inheritance, translation and anchors"/>
+    </PageHeader>
+    <ReportHeader geometry="0,0,515,26">
+      <Text geometry="0,0,300,20" style="title" content="Sales overview"/>
+    </ReportHeader>
+    <DataHeader geometry="0,0,400,20">
+      <Text geometry="0,0,200,20" content="Item" bold="true"/>
+      <!-- Anchored to the band's right edge: stays put when the band widens. -->
+      <Text geometry="0,0,200,20" content="Amount" bold="true" anchorRight="true"/>
+    </DataHeader>
+    <Data geometry="0,0,400,22" datasource="items">
+      <Text geometry="0,0,200,22" content="$D{name}"/>
+      <Text geometry="0,0,200,22" content="$D{amount}" anchorRight="true"/>
+    </Data>
+    <DataFooter geometry="0,0,400,22">
+      <Text geometry="0,0,200,22" style="title" content="Total"/>
+      <Text geometry="0,0,200,22" content="$V{sum(amount)}" anchorRight="true"/>
+    </DataFooter>
+    <PageFooter geometry="0,0,515,20">
+      <!-- Bottom anchor: keeps its distance from the band's bottom edge. -->
+      <Text geometry="0,0,100,16" content="Page $V{page} / $V{pageCount}" style="muted" anchorBottom="true"/>
+    </PageFooter>
+  </Page>
+</Report>

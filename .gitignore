@@ -1,0 +1,17 @@
+3rdparty/freetype/
+3rdparty/mariadb-connector-c/
+3rdparty/zint/
+3rdparty/cairo/
+3rdparty/harfbuzz/
+3rdparty/pixman/
+3rdparty/zlib/
+3rdparty/sqlite/
+build*/
+out/
+bin/
+logs/
+release/
+__pycache__/
+*.pyc
+build_win/
+.github/

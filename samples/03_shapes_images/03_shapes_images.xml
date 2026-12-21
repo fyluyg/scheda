@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: shapes (lines/rect/ellipse), item borders/background and images.
+  No data source required. The image source may be a file path, URL, or a
+  $V{} variable expanded at render time.
+-->
+<Report name="ShapesAndImages">
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <ReportHeader geometry="0,0,515,140">
+      <Text geometry="0,0,200,24" content="Styled title" fontSize="16" bold="true" borders="all" borderColor="#333333" backgroundColor="#FFE0B2" backgroundMode="1"/>
+      <Shape geometry="0,28,515,1" shape="horizontalLine" strokeColor="#000000" strokeWidth="1"/>
+      <Shape geometry="0,32,120,32" shape="rectangle" strokeColor="#D84315" fillColor="#FFCC80" filled="true" cornerRadius="4"/>
+      <Shape geometry="130,32,32,32" shape="ellipse" strokeColor="#1565C0" fillColor="#BBDEFB" filled="true"/>
+      <Shape geometry="172,32,1,32" shape="verticalLine" strokeColor="#2E7D32" strokeWidth="2"/>
+      <Image geometry="184,32,48,32" source="$V{logo}" keepAspectRatio="true" center="true"/>
+      <Text geometry="0,72,300,16" content="Use sc_report_set_variable(&quot;logo&quot;, ...) for the image." fontSize="9" foreground="#757575"/>
+    </ReportHeader>
+  </Page>
+</Report>

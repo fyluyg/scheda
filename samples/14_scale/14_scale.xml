@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: large-volume pagination. main.cpp generates a SQLite file at
+  run time (default 20000 rows, \-\-rows N to scale up) and binds it as
+  the "orders" datasource; the Data band then spans hundreds of pages,
+  exercising the pagination path and giving a feel for render/export
+  performance. $V{page}/$V{pageCount} show the page counters, $S{sum(...)}
+  aggregates the amount column in the report footer.
+
+  Expected data source: "orders", columns: id, customer, amount, created.
+-->
+<Report name="Scale">
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <PageHeader geometry="0,0,515,34">
+      <Text geometry="0,0,300,24" content="Large-volume pagination (SQLite)" fontSize="14" bold="true"/>
+      <Text geometry="300,6,215,18" content="page $V{page} / $V{pageCount}" fontSize="9" halign="2"/>
+    </PageHeader>
+    <DataHeader geometry="0,0,515,22">
+      <Text geometry="0,0,60,22" content="ID" bold="true"/>
+      <Text geometry="60,0,200,22" content="Customer" bold="true"/>
+      <Text geometry="260,0,120,22" content="Amount" bold="true" halign="2"/>
+      <Text geometry="380,0,135,22" content="Created" bold="true"/>
+    </DataHeader>
+    <Data geometry="0,0,515,24" datasource="orders" zebra="true" zebraColor="#F6F8FA">
+      <Text geometry="0,0,60,24" content="$D{id}"/>
+      <Text geometry="60,0,200,24" content="$D{customer}"/>
+      <Text geometry="260,0,120,24" content="$D{amount}" halign="2"/>
+      <Text geometry="380,0,135,24" content="$D{created}"/>
+    </Data>
+    <ReportFooter geometry="0,0,515,28">
+      <Text geometry="0,0,300,28" content="Total amount" bold="true"/>
+      <Text geometry="300,0,215,28" content="$S{sum(amount)}" halign="2" bold="true"/>
+    </ReportFooter>
+    <PageFooter geometry="0,0,515,30">
+      <Text geometry="0,0,515,24" content="page $V{page} / $V{pageCount}" fontSize="10" halign="1"/>
+    </PageFooter>
+  </Page>
+</Report>

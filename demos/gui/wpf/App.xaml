@@ -1,0 +1,11 @@
+<!--
+/// Copyright (C) 2026   scheda authors
+/// SPDX-License-Identifier: MIT
+/// \file        App.xaml
+/// \brief       WPF application shell; the demo window is MainWindow.
+-->
+<Application x:Class="SchedaGuiWpf.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+</Application>

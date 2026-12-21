@@ -1,0 +1,5 @@
+[
+  {"id": "A-7", "customer": "Alice's Bakery", "item": "Flour 25kg", "qty": 12, "unit": 18.5},
+  {"id": "B-2", "customer": "Bob & Sons", "item": "Sugar 10kg", "qty": 4, "unit": 26.0},
+  {"id": "C-9", "customer": "Carol Ltd.", "item": "Cocoa 5kg", "qty": 8, "unit": 42.3}
+]

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: HTML item. A Text with allowHtml="true" is emitted verbatim by the
+  HTML backend; the SVG/PDF backends strip the tags and show the plain text.
+  `<br>` tags become line breaks, so allowHtml text renders multi-line in all
+  backends.
+-->
+<Report name="HtmlItem">
+  <Font id="cell" name="sans-serif" size="12"/>
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <ReportHeader geometry="0,0,515,150">
+      <Text geometry="0,0,515,20" content="Plain text: &lt;b&gt;not bold&lt;/b&gt;" font="cell"/>
+      <Text geometry="0,28,515,24" content="&lt;b&gt;Bold&lt;/b&gt; &lt;i&gt;italic&lt;/i&gt; &lt;span style=&quot;color:#C0392B&quot;&gt;red&lt;/span&gt;" font="cell" allowHtml="true"/>
+      <Text geometry="0,60,515,20" content="HTML backend renders the line above with formatting; SVG/PDF strip the tags." font="cell" fontSize="9" foreground="#757575"/>
+      <Text geometry="0,84,515,60" content="Multi-line:&lt;br/&gt;first line&lt;br&gt;second line&lt;br/&gt;third line" font="cell" allowHtml="true" borders="all"/>
+    </ReportHeader>
+  </Page>
+</Report>

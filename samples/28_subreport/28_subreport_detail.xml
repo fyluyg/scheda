@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Child template embedded by the SubReport item of 28_subreport.xml. It is
+  rendered against the named `details` source (registered on the parent
+  report) and its first page is translated into the item box.
+-->
+<Report name="SubReportDetail">
+  <Style name="hdr" foreground="#FFFFFF" backgroundColor="#7F8C8D" backgroundMode="1" halign="hcenter" valign="vcenter"/>
+  <Page width="300" height="120" marginLeft="0" marginTop="0" marginRight="0" marginBottom="0">
+    <DataHeader geometry="0,0,300,16">
+      <Text geometry="0,0,140,16" content="Item" style="hdr"/>
+      <Text geometry="140,0,60,16" content="Qty" style="hdr"/>
+      <Text geometry="200,0,100,16" content="Price" style="hdr"/>
+    </DataHeader>
+    <Data geometry="0,0,300,18" datasource="details">
+      <Text geometry="0,0,140,18" content="$D{item}"/>
+      <Text geometry="140,0,60,18" content="$D{qty}" halign="hcenter"/>
+      <Text geometry="200,0,100,18" content="$D{price}" halign="right"/>
+    </Data>
+  </Page>
+</Report>

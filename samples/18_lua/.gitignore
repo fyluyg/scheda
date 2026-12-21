@@ -1,0 +1,3 @@
+# LuaJIT sample output (see README.md).
+lua_report.html
+lua_report.pdf

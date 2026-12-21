@@ -1,0 +1,24 @@
+# scheda Tauri demo: Rust host + system web view (Tauri 2).
+#
+# The designer server runs as a child process (scheda_designer /
+# scheda_designer.exe next to the demo binary); the preview is rendered
+# by the engine through the C ABI, loaded at run time with libloading.
+# The front end is a single static page (ui/): no node toolchain.
+
+[package]
+name = "scheda_gui_tauri"
+version = "0.1.0"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+libloading = "0.8"
+
+[lib]
+name = "scheda_gui_tauri_lib"
+crate-type = ["lib", "cdylib", "staticlib"]

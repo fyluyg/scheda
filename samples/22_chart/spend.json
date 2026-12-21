@@ -1,0 +1,7 @@
+[
+  {"category": "Food", "item": "Lunch", "region": "North", "amount": 120},
+  {"category": "Food", "item": "Groceries", "region": "South", "amount": 80},
+  {"category": "Travel", "item": "Metro", "region": "North", "amount": 200},
+  {"category": "Travel", "item": "Taxi", "region": "South", "amount": 50},
+  {"category": "Rent", "item": "Apartment", "region": "North", "amount": 300}
+]

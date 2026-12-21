@@ -1,0 +1,7 @@
+[
+  {"region": "East", "product": "Flour 25kg", "qty": 12},
+  {"region": "West", "product": "Sugar 10kg", "qty": 4},
+  {"region": "East", "product": "Cocoa 5kg", "qty": 8},
+  {"region": "North", "product": "Tea 1kg", "qty": 20},
+  {"region": "West", "product": "Coffee 2kg", "qty": 6}
+]

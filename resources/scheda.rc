@@ -1,0 +1,15 @@
+//********************************************************************
+/// Scheda application icon resource, compiled into libscheda: every
+/// executable that links the static library picks this up as its file
+/// icon (the MSVC linker extracts .res objects from static libraries).
+///
+/// The ID must stay in sync with IDI_SCHEDA_ICON in
+/// include/scheda_icon.h (the resource compiler cannot include that
+/// C++ header directly).
+///
+/// The artwork itself is resources/scheda_icon.ico, generated from
+/// scheda_icon.png by tools/make_icon_ico.ps1.
+//********************************************************************
+#define IDI_SCHEDA_ICON 2001
+
+IDI_SCHEDA_ICON ICON "scheda_icon.ico"

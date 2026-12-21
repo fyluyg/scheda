@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: TearOffBand. After the Data band, the tear-off band prints a
+  perforation line and forces a page break, so the summary footer (totals)
+  starts on a fresh page -- like a receipt stub.
+-->
+<Report name="TearOff">
+  <Font id="cell" name="sans-serif" size="10"/>
+  <Style name="hdr" foreground="#FFFFFF" backgroundColor="#34495E" backgroundMode="1" halign="hcenter" valign="vcenter" borders="all" borderColor="#D0D7DE" borderLineSize="1"/>
+  <Style name="cell" valign="vcenter" borders="all" borderColor="#D0D7DE" borderLineSize="1"/>
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <DataHeader geometry="0,0,515,20">
+      <Text geometry="0,0,300,20" content="Item" style="hdr" font="cell"/>
+      <Text geometry="300,0,215,20" content="Qty" style="hdr" font="cell"/>
+    </DataHeader>
+    <Data geometry="0,0,515,24" datasource="orders" zebra="true" zebraColor="#F6F8FA">
+      <Text geometry="0,0,300,24" content="$D{name}" style="cell" font="cell"/>
+      <Text geometry="300,0,215,24" content="$D{qty}" style="cell" font="cell" halign="hcenter"/>
+    </Data>
+    <TearOffBand geometry="0,0,515,20">
+      <Shape geometry="0,0,515,1" shape="horizontalLine" strokeWidth="1" strokeStyle="2"/>
+      <Text geometry="0,8,515,12" content="TEAR HERE" font="cell" halign="hcenter"/>
+    </TearOffBand>
+    <ReportFooter geometry="0,0,515,24">
+      <Text geometry="0,0,300,24" content="Total" style="cell" font="cell" halign="hcenter"/>
+      <Text geometry="300,0,215,24" content="$S{sum(qty)}" style="cell" font="cell" halign="hcenter"/>
+    </ReportFooter>
+  </Page>
+</Report>

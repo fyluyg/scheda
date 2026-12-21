@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: band-level `printWhen` — rows below the standard are hidden
+  entirely (no space, no $S{} contribution). The Data band expression
+  `$D{qty} >= 5` keeps only compliant rows; the DataFooter sum proves
+  the hidden rows are excluded from the total.
+-->
+<Report name="Conditional">
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <ReportHeader geometry="0,0,515,40">
+      <Text geometry="0,0,515,22" content="Stock review — rows below the standard (qty &lt; 5) are hidden" fontSize="15" bold="true" halign="hcenter"/>
+      <Text geometry="0,24,515,16" content="Band printWhen: qty &gt;= 5 — hidden rows are excluded from the total" fontSize="9" halign="hcenter"/>
+    </ReportHeader>
+    <DataHeader geometry="0,0,515,20">
+      <Text geometry="0,0,80,20" content="Row" bold="true"/>
+      <Text geometry="80,0,200,20" content="Product" bold="true"/>
+      <Text geometry="280,0,110,20" content="Qty" bold="true"/>
+      <Text geometry="390,0,125,20" content="Status" bold="true"/>
+    </DataHeader>
+    <Data geometry="0,0,515,24" datasource="stock" zebra="true" zebraColor="#F6F8FA" printWhen="$D{qty} &gt;= 5">
+      <Text geometry="0,0,80,24" content="$V{row}" halign="hcenter"/>
+      <Text geometry="80,0,200,24" content="$D{name}"/>
+      <Text geometry="280,0,110,24" content="$D{qty}" halign="hcenter"/>
+      <Text geometry="390,0,125,24" content="$E{iif($D{qty} &gt;= 10, 'high', 'ok')}" halign="hcenter"/>
+    </Data>
+    <DataFooter geometry="0,0,515,20">
+      <Text geometry="0,0,300,20" content="Compliant rows: $V{rows} — visible sum: $S{sum(qty)}" bold="true"/>
+    </DataFooter>
+  </Page>
+</Report>

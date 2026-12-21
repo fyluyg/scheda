@@ -1,0 +1,7 @@
+[
+  {"order": "A-1001", "item": "Widget",   "amount": 19.95},
+  {"order": "A-1002", "item": "Gadget",   "amount": 49.50},
+  {"order": "A-1003", "item": "Gizmo",    "amount": 7.25},
+  {"order": "A-1004", "item": "Doohickey","amount": 102.00},
+  {"order": "A-1005", "item": "Thingamajig","amount": 33.10}
+]

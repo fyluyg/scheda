@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: the built-in function library of `$E{}` (math / string /
+  date-time / logic) and the `$V{row}` / `$V{rows}` system variables.
+
+  The Data band exercises per-row functions on real data (upper,
+  formatNumber, round, dateAdd); the ReportFooter shows the static
+  catalogue (string literals use single quotes so the XML stays
+  readable).
+-->
+<Report name="Functions">
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <ReportHeader geometry="0,0,515,30">
+      <Text geometry="0,0,515,22" content="Built-in function library" fontSize="16" bold="true" halign="hcenter"/>
+    </ReportHeader>
+    <DataHeader geometry="0,0,515,20">
+      <Text geometry="0,0,100,20" content="Product" bold="true"/>
+      <Text geometry="100,0,120,20" content="upper(name)" bold="true"/>
+      <Text geometry="220,0,110,20" content="formatNumber" bold="true"/>
+      <Text geometry="330,0,90,20" content="round(price)" bold="true"/>
+      <Text geometry="420,0,95,20" content="dateAdd +3d" bold="true"/>
+    </DataHeader>
+    <Data geometry="0,0,515,24" datasource="orders" zebra="true" zebraColor="#F6F8FA">
+      <Text geometry="0,0,100,24" content="$D{name}" fontSize="11"/>
+      <Text geometry="100,0,120,24" content="$E{upper($D{name})}" fontSize="11"/>
+      <Text geometry="220,0,110,24" content="$E{formatNumber($D{amount}, 2)}" fontSize="11"/>
+      <Text geometry="330,0,90,24" content="$E{round($D{price}, 1)}" fontSize="11"/>
+      <Text geometry="420,0,95,24" content="$E{dateAdd($D{ship}, 3, 'day')}" fontSize="11"/>
+    </Data>
+    <DataFooter geometry="0,0,515,20">
+      <Text geometry="0,0,515,20" content="$V{rows} rows rendered (row counter: $V{row})" fontSize="9"/>
+    </DataFooter>
+    <ReportFooter geometry="0,0,515,620">
+      <Text geometry="0,0,170,18" content="math" bold="true"/>
+      <Text geometry="0,20,170,18" content="pi()" fontSize="11"/>
+      <Text geometry="170,20,345,18" content="$E{pi()}" fontSize="11"/>
+      <Text geometry="0,40,170,18" content="sqrt(81)" fontSize="11"/>
+      <Text geometry="170,40,345,18" content="$E{sqrt(81)}" fontSize="11"/>
+      <Text geometry="0,60,170,18" content="round(3.14159, 2)" fontSize="11"/>
+      <Text geometry="170,60,345,18" content="$E{round(3.14159, 2)}" fontSize="11"/>
+      <Text geometry="0,80,170,18" content="abs(-12.5)" fontSize="11"/>
+      <Text geometry="170,80,345,18" content="$E{abs(-12.5)}" fontSize="11"/>
+      <Text geometry="0,100,170,18" content="mod(17, 5)" fontSize="11"/>
+      <Text geometry="170,100,345,18" content="$E{mod(17, 5)}" fontSize="11"/>
+      <Text geometry="0,120,170,18" content="min(3, 1, 2) · clamp(15, 0, 10)" fontSize="11"/>
+      <Text geometry="170,120,345,18" content="$E{min(3, 1, 2)} · $E{clamp(15, 0, 10)}" fontSize="11"/>
+
+      <Text geometry="0,150,170,18" content="string" bold="true"/>
+      <Text geometry="0,170,170,18" content="upper('abc')" fontSize="11"/>
+      <Text geometry="170,170,345,18" content="$E{upper('abc')}" fontSize="11"/>
+      <Text geometry="0,190,170,18" content="substr('abcdef', 2, 3)" fontSize="11"/>
+      <Text geometry="170,190,345,18" content="$E{substr('abcdef', 2, 3)}" fontSize="11"/>
+      <Text geometry="0,210,170,18" content="replace('a-b', 'a', 'x')" fontSize="11"/>
+      <Text geometry="170,210,345,18" content="$E{replace('a-b', 'a', 'x')}" fontSize="11"/>
+      <Text geometry="0,230,170,18" content="padLeft('7', 4, '0')" fontSize="11"/>
+      <Text geometry="170,230,345,18" content="$E{padLeft('7', 4, '0')}" fontSize="11"/>
+      <Text geometry="0,250,170,18" content="split('a,b,c', ',', 2)" fontSize="11"/>
+      <Text geometry="170,250,345,18" content="$E{split('a,b,c', ',', 2)}" fontSize="11"/>
+      <Text geometry="0,270,170,18" content="formatNumber(1234567.891, 2)" fontSize="11"/>
+      <Text geometry="170,270,345,18" content="$E{formatNumber(1234567.891, 2)}" fontSize="11"/>
+      <Text geometry="0,290,170,18" content="trim('  a b  ') · len('hello')" fontSize="11"/>
+      <Text geometry="170,290,345,18" content="$E{trim('  a b  ')} · $E{len('hello')}" fontSize="11"/>
+
+      <Text geometry="0,320,170,18" content="date/time" bold="true"/>
+      <Text geometry="0,340,170,18" content="today()" fontSize="11"/>
+      <Text geometry="170,340,345,18" content="$E{today()}" fontSize="11"/>
+      <Text geometry="0,360,170,18" content="now()" fontSize="11"/>
+      <Text geometry="170,360,345,18" content="$E{now()}" fontSize="11"/>
+      <Text geometry="0,380,170,18" content="weekday('2026-12-14')" fontSize="11"/>
+      <Text geometry="170,380,345,18" content="$E{weekday('2026-12-14')}" fontSize="11"/>
+      <Text geometry="0,400,170,18" content="dateAdd('2026-01-31', 1, 'month')" fontSize="11"/>
+      <Text geometry="170,400,345,18" content="$E{dateAdd('2026-01-31', 1, 'month')}" fontSize="11"/>
+      <Text geometry="0,420,170,18" content="dateDiff('2026-01-01', '2026-03-01', 'month')" fontSize="11"/>
+      <Text geometry="170,420,345,18" content="$E{dateDiff('2026-01-01', '2026-03-01', 'month')}" fontSize="11"/>
+      <Text geometry="0,440,170,18" content="formatDate(today(), 'yyyy年MM月dd日')" fontSize="11"/>
+      <Text geometry="170,440,345,18" content="$E{formatDate(today(), 'yyyy年MM月dd日')}" fontSize="11"/>
+      <Text geometry="0,460,170,18" content="dayName('2026-12-14', 'zh') · age('1990-06-15')" fontSize="11"/>
+      <Text geometry="170,460,345,18" content="$E{dayName('2026-12-14', 'zh')} · $E{age('1990-06-15')}" fontSize="11"/>
+
+      <Text geometry="0,490,170,18" content="logic" bold="true"/>
+      <Text geometry="0,510,170,18" content="iif(1, 'yes', 'no')" fontSize="11"/>
+      <Text geometry="170,510,345,18" content="$E{iif(1, 'yes', 'no')}" fontSize="11"/>
+      <Text geometry="0,530,170,18" content="nvl('', 'fallback')" fontSize="11"/>
+      <Text geometry="170,530,345,18" content="$E{nvl('', 'fallback')}" fontSize="11"/>
+      <Text geometry="0,550,170,18" content="coalesce('', '', 'third')" fontSize="11"/>
+      <Text geometry="170,550,345,18" content="$E{coalesce('', '', 'third')}" fontSize="11"/>
+      <Text geometry="0,570,170,18" content="between(5, 1, 10) · inList('b', 'a', 'b')" fontSize="11"/>
+      <Text geometry="170,570,345,18" content="$E{between(5, 1, 10)} · $E{inList('b', 'a', 'b')}" fontSize="11"/>
+      <Text geometry="0,590,170,18" content="isnum('3.5') · isLeapYear(2024)" fontSize="11"/>
+      <Text geometry="170,590,345,18" content="$E{isnum('3.5')} · $E{isLeapYear(2024)}" fontSize="11"/>
+    </ReportFooter>
+  </Page>
+</Report>

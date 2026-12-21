@@ -1,0 +1,10 @@
+[
+  {"region": "East", "store": "S1", "name": "Apple", "price": 1.2},
+  {"region": "West", "store": "S2", "name": "Mango", "price": 2.0},
+  {"region": "East", "store": "S2", "name": "Cherry", "price": 2.5},
+  {"region": "West", "store": "S1", "name": "Peach", "price": 1.8},
+  {"region": "East", "store": "S1", "name": "Banana", "price": 0.8},
+  {"region": "West", "store": "S2", "name": "Melon", "price": 3.0},
+  {"region": "East", "store": "S2", "name": "Fig", "price": 1.5},
+  {"region": "West", "store": "S1", "name": "Grape", "price": 2.2}
+]

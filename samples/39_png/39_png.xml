@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Feature: PNG export. The page mixes Latin and CJK text, shapes, a
+  barcode and a bar chart so the raster backend exercises FreeType glyphs,
+  scan-line geometry and the zlib PNG encoder. Export via
+  sc_report_export_png (96 dpi).
+  Expected data source: "items".
+-->
+<Report name="PngExport">
+  <Page width="595" height="842" marginLeft="40" marginTop="40" marginRight="40" marginBottom="40">
+    <ReportHeader geometry="0,0,515,120">
+      <Text geometry="0,0,400,28" content="PNG 导出示例" fontSize="20" bold="true"/>
+      <Text geometry="0,32,400,16" content="Raster export with FreeType + zlib" fontSize="11" foreground="#757575"/>
+      <Shape geometry="0,56,515,2" shape="hLine" strokeColor="#3498DB" strokeWidth="2"/>
+      <Shape geometry="0,64,80,40" shape="rect" fillColor="#E8F0FE" borderColor="#3498DB" borderLineSize="1"/>
+      <Shape geometry="95,66,36,36" shape="ellipse" fillColor="#FDECEC" borderColor="#E74C3C" borderLineSize="1"/>
+    </ReportHeader>
+    <DataHeader geometry="0,0,400,20">
+      <Text geometry="0,0,200,20" content="Name" bold="true"/>
+      <Text geometry="200,0,200,20" content="Amount" bold="true"/>
+    </DataHeader>
+    <Data geometry="0,0,400,22" datasource="items">
+      <Text geometry="0,0,200,22" content="$D{name}"/>
+      <Text geometry="200,0,200,22" content="$D{amount}"/>
+    </Data>
+    <ReportFooter geometry="0,0,515,220">
+      <Chart geometry="0,0,250,150" type="bar" title="Amount by category" category="$D{category}" value="$D{amount}" seriesColor="#3498DB"/>
+      <Text geometry="280,0,150,14" content="Code128" fontSize="9" foreground="#757575"/>
+      <Barcode geometry="280,16,230,44" value="SCHEDA-PNG-2026" symbology="code128" showText="true"/>
+    </ReportFooter>
+  </Page>
+</Report>

@@ -1,0 +1,189 @@
+# Demos: C ABI end-to-end examples (load -> render -> export).
+
+# HTTP plumbing shared by the demo servers (common/net): request parse /
+# response write (http_io) and listen-socket setup / accept loop
+# (http_server). Used by both the designer server and the viewer preview.
+add_library(scheda_net STATIC
+  ${CMAKE_SOURCE_DIR}/common/net/http_io.cpp
+  ${CMAKE_SOURCE_DIR}/common/net/http_server.cpp)
+target_include_directories(scheda_net PUBLIC ${CMAKE_SOURCE_DIR}/common)
+if(WIN32)
+  # Winsock2 (the socket layer on Windows).
+  target_link_libraries(scheda_net PUBLIC ws2_32)
+endif()
+
+add_executable(scheda_demo cli/demo_cli.cpp)
+target_link_libraries(scheda_demo PRIVATE scheda)
+target_include_directories(scheda_demo PRIVATE ${CMAKE_SOURCE_DIR}/common)
+set_target_properties(scheda_demo PROPERTIES
+  RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/demos/cli")
+
+add_executable(scheda_viewer viewer/main.cpp)
+# dlopen'd plugins resolve the engine C ABI against the host. POSIX:
+# link the static engine with --whole-archive (every ABI symbol present
+# even when the host never calls it directly) and export the symbols
+# (ENABLE_EXPORTS) so the plugin's dlsym sees them. MSVC: a DLL cannot
+# leave symbols unresolved, so the host and the plugins share the engine
+# DLL instead (single engine instance in the process).
+if(MSVC)
+  target_link_libraries(scheda_viewer PRIVATE
+    scheda_shared scheda_net scheda_plugin_loader)
+  # The plugin DLL imports scheda.dll; the host exe must load the same
+  # module so both see one engine state. Deploy it next to the exe.
+  add_custom_command(TARGET scheda_viewer POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_FILE:scheda_shared> $<TARGET_FILE_DIR:scheda_viewer>
+    COMMENT "Deploying scheda.dll next to scheda_viewer")
+else()
+  target_link_libraries(scheda_viewer PRIVATE
+    -Wl,--whole-archive scheda -Wl,--no-whole-archive
+    scheda_net scheda_plugin_loader)
+  set_target_properties(scheda_viewer PROPERTIES ENABLE_EXPORTS ON)
+endif()
+target_include_directories(scheda_viewer PRIVATE ${CMAKE_SOURCE_DIR}/common)
+# Sibling *.db auto-registration (viewer/main.cpp) needs the SQLite C
+# API when the engine is built with the SQLite data source.
+if(SCHEDA_WITH_SQLITE)
+  target_link_libraries(scheda_viewer PRIVATE ${SQLITE_TARGET})
+  target_compile_definitions(scheda_viewer PRIVATE SCHEDA_WITH_SQLITE)
+endif()
+# The trailing $<0:> pins the directory against multi-config generators
+# (VS would otherwise append Debug/Release/).
+set_target_properties(scheda_viewer PROPERTIES
+  RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/demos/viewer/$<0:>")
+
+# Minimal plugin host demonstration (published): the smallest host
+# showing the full protocol round trip (load -> register -> rewrite ->
+# serve/export). Same plugin-host contract as the viewer.
+add_executable(scheda_plugin_demo plugin_demo/plugin_demo.cpp)
+# Same plugin-host contract as the viewer (see the scheda_viewer block).
+if(MSVC)
+  target_link_libraries(scheda_plugin_demo PRIVATE
+    scheda_shared scheda_net scheda_plugin_loader)
+  add_custom_command(TARGET scheda_plugin_demo POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_FILE:scheda_shared> $<TARGET_FILE_DIR:scheda_plugin_demo>
+    COMMENT "Deploying scheda.dll next to scheda_plugin_demo")
+else()
+  target_link_libraries(scheda_plugin_demo PRIVATE
+    -Wl,--whole-archive scheda -Wl,--no-whole-archive
+    scheda_net scheda_plugin_loader)
+  set_target_properties(scheda_plugin_demo PROPERTIES ENABLE_EXPORTS ON)
+endif()
+set_target_properties(scheda_plugin_demo PROPERTIES
+  RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/demos/plugin_demo")
+
+# Embeddable designer server (scheda_designer::serve / stop). GUI demos
+# run it on a background thread and point an embedded web view at it.
+# The SPA sources live in designer/web/ (served from disk at runtime).
+#
+# SCHEDA_DESIGNER_EMBED_WEB=ON  (default): embed_web.cmake compiles the
+#   whole SPA into designer_ui_embed.hpp; the server serves it as the
+#   built-in fallback, so the binary is self-contained (no web/ folder
+#   needed next to the executable - single-file deployment).
+# SCHEDA_DESIGNER_EMBED_WEB=OFF: no assets are compiled in; the server
+#   only serves designer/web/ from disk and reports 404 for assets when
+#   the folder is missing. Produces a smaller binary for embedded targets
+#   that ship the web/ directory separately (or a custom frontend).
+option(SCHEDA_DESIGNER_EMBED_WEB
+       "Embed the designer web assets into the binary" ON)
+
+set(WEB_DIR ${CMAKE_SOURCE_DIR}/designer/web)
+# CONFIGURE_DEPENDS re-globs on every build so adding/removing a frontend
+# file (a new .js, an asset, ...) also regenerates the embedded copy,
+# not just edits to files already known at configure time.
+file(GLOB_RECURSE WEB_FILES CONFIGURE_DEPENDS ${WEB_DIR}/*)
+if(SCHEDA_DESIGNER_EMBED_WEB)
+  set(EMBED_HDR ${CMAKE_BINARY_DIR}/designer_ui_embed.hpp)
+  # Build stamp header regenerated by embed_web.cmake on every frontend
+  # change: it feeds the ?v= cache-busting URLs without a re-configure.
+  set(STAMP_HDR ${CMAKE_BINARY_DIR}/designer_build_stamp.hpp)
+  add_custom_command(OUTPUT ${EMBED_HDR} ${STAMP_HDR}
+    COMMAND ${CMAKE_COMMAND} -DWEB_DIR=${WEB_DIR} -DOUT=${EMBED_HDR}
+            -DSTAMP_HDR=${STAMP_HDR}
+            -P ${CMAKE_SOURCE_DIR}/designer/embed_web.cmake
+    DEPENDS ${WEB_FILES} ${CMAKE_SOURCE_DIR}/designer/embed_web.cmake
+    COMMENT "Embedding designer web assets -> designer_ui_embed.hpp")
+  add_custom_target(designer_embed ALL DEPENDS ${EMBED_HDR})
+endif()
+
+add_library(scheda_designer_lib STATIC
+  ${CMAKE_SOURCE_DIR}/designer/server.cpp
+  ${CMAKE_SOURCE_DIR}/designer/handlers.cpp
+  ${CMAKE_SOURCE_DIR}/designer/api_util.cpp
+  ${CMAKE_SOURCE_DIR}/designer/gdi_print.cpp
+  ${CMAKE_SOURCE_DIR}/designer/designer_assets.cpp)
+if(SCHEDA_DESIGNER_EMBED_WEB)
+  add_dependencies(scheda_designer_lib designer_embed)
+  target_compile_definitions(scheda_designer_lib PUBLIC
+    SCHEDA_DESIGNER_EMBED_WEB=1)
+endif()
+if(MSVC)
+  # Plugins import scheda.dll; the designer host (and the GUI/web
+  # demos embedding it) must link the shared engine so host and plugins
+  # run one engine instance (see the scheda_designer block below).
+  target_link_libraries(scheda_designer_lib PUBLIC
+    scheda_shared scheda_net scheda_plugin_loader)
+else()
+  target_link_libraries(scheda_designer_lib PUBLIC scheda scheda_net
+    scheda_plugin_loader)
+endif()
+# Native print channel (gdi_print.cpp): PrintDlg lives in comdlg32, the
+# in-memory PNG decode in windowscodecs (WIC), the COM stream wrapper in
+# ole32. POSIX builds print through the engine (CUPS) instead.
+if(WIN32)
+  target_link_libraries(scheda_designer_lib PUBLIC
+    comdlg32 windowscodecs ole32)
+endif()
+target_include_directories(scheda_designer_lib PUBLIC
+  ${CMAKE_SOURCE_DIR}
+  ${CMAKE_SOURCE_DIR}/designer
+  # Header-only platform shims (plat/plat_util.hpp).
+  ${CMAKE_SOURCE_DIR}/common
+  ${CMAKE_BINARY_DIR})
+
+add_executable(scheda_designer ${CMAKE_SOURCE_DIR}/designer/designer_cli.cpp)
+# Same plugin-host contract as the viewer: the whole engine ABI linked
+# in and exported for dlopen'd plugins. MSVC: the plugins import
+# scheda.dll, so the host links the shared engine and deploys the DLL
+# next to the exe - host and plugin then share one engine instance
+# (a statically linked host would run a second engine state inside
+# scheda.dll). POSIX: the host exports its own symbols instead
+# (ENABLE_EXPORTS below) and plugins resolve against them via dlsym.
+if(MSVC)
+  target_link_libraries(scheda_designer PRIVATE
+    scheda_designer_lib scheda_shared)
+  add_custom_command(TARGET scheda_designer POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_FILE:scheda_shared> $<TARGET_FILE_DIR:scheda_designer>
+    COMMENT "Deploying scheda.dll next to scheda_designer")
+else()
+  target_link_libraries(scheda_designer PRIVATE scheda_designer_lib
+    -Wl,--whole-archive scheda -Wl,--no-whole-archive)
+endif()
+set_target_properties(scheda_designer PROPERTIES ENABLE_EXPORTS ON)
+set_target_properties(scheda_designer PROPERTIES
+  RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/demos/designer")
+# With SCHEDA_DESIGNER_EMBED_WEB=ON the assets are compiled in and the
+# binary is self-contained - no copy needed. Only when embedding is OFF
+# does the server depend on a web/ folder next to the executable, so
+# only then deploy it (frontend edits show up on a plain browser refresh).
+if(NOT SCHEDA_DESIGNER_EMBED_WEB)
+  add_custom_command(TARGET scheda_designer POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+            ${WEB_DIR} $<TARGET_FILE_DIR:scheda_designer>/web
+    COMMENT "Copying designer web assets next to scheda_designer")
+endif()
+
+# GUI demos (GTK/Qt verified on Linux; Win32/MFC/DuiLib Windows-only).
+# Also hosts the three preview demos - gtk (GTK3 window), fb (bare
+# Linux framebuffer) and lvgl (LVGL toolkit), plus the designer-embed
+# demos (gtk_webkit/qt/win32/mfc/duilib).
+add_subdirectory(gui)
+
+# Add-on demos directory: present in the full development tree, absent
+# from a published source tree. The EXISTS guard keeps the published
+# build working without it (publishing boundary, docs decision 9).
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/advanced/CMakeLists.txt)
+  add_subdirectory(advanced)
+endif()

@@ -1,0 +1,12 @@
+prefix=${pcfiledir}/../..
+exec_prefix=${prefix}
+libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
+
+Name: scheda
+Description: Pure C++ embeddable report engine (no Qt)
+Version: @SCHEDA_VERSION@
+Libs: -L${libdir} -lscheda
+Libs.private: @SCHEDA_PC_PRIVATE_LIBS@ -lz -lpthread -ldl -lm
+Requires.private:@SCHEDA_PC_REQUIRES@
+Cflags: -I${includedir}
