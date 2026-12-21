@@ -33,6 +33,12 @@ MIT License (see [LICENSE](LICENSE)). The engine core is MIT-licensed and free; 
 
 > Advanced extension plugins (chart library bridging, 3D models, interactive tables, etc.) plug in as extension `.so` modules, loaded on demand through the mount points described in [docs/EXTENSIBILITY.md](docs/EXTENSIBILITY.md), with zero engine source changes.
 
+**Framebuffer rendering** (no window system, frames drawn by the cairo backend; the PNG written by `fb_demo --dump` is the rendered frame, and sibling `.json`/`.csv`/`.db` data files bind automatically)
+
+| SQLite data source (BLOB fish images, CJK headers) | JSON data source (bar chart) |
+| --- | --- |
+| <img src="docs/images/fb_08_fish_sqlite_1.png" width="180" alt="fb_demo rendering a SQLite fish table"> | <img src="docs/images/fb_22_chart_1.png" width="180" alt="fb_demo rendering a JSON bar chart"> |
+
 ## Quick Start
 
 ```bash
@@ -53,6 +59,14 @@ ctest --test-dir build          # 37 tests (PDF/A validation registered addition
 # Install to the system (header + static/shared library + pkg-config)
 cmake --install build --prefix /usr/local
 pkg-config --cflags --libs scheda
+```
+
+Framebuffer render demo (cairo backend, no window system, `--dump` writes a PNG):
+
+```bash
+cmake -S . -B build_desktop -DSCHEDA_BACKEND_CAIRO=ON -DSCHEDA_CAIRO_SYSTEM=ON
+cmake --build build_desktop -j --target scheda_fb_demo
+./build_desktop/demos/gui/fb/scheda_fb_demo samples/08_fish_sqlite/08_fish_sqlite.xml --dump fb.png
 ```
 
 Windows builds (MSVC + Visual Studio) are documented in [docs/BUILD.md](docs/BUILD.md#windows-构建msvc).

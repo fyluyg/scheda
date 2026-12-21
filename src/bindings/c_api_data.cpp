@@ -9,7 +9,7 @@
 ///              MariaDB, MySQL) and the sc_report_add_datasource_* /
 ///              sc_datasource_model_* / sc_report_set_* entry points.
 ///
-/// \version     v0.1.1
+/// \version     v0.1.2
 /// \author      fylu
 /// \date        2026-12-13
 ///
@@ -23,6 +23,9 @@
 ///                            shadow the query name and stop the render-time
 ///                            database connection (FastReport-style, the
 ///                            query owns the data)
+/// 2026-12-21 | 0.1.2 | fylu | json_row_source moved to data/json.hpp
+///                            (shared with C++ hosts); this file now uses
+///                            the public scheda::json_row_source
 //********************************************************************
 #include "bindings/c_api_internal.hpp"
 
@@ -95,92 +98,6 @@ public:
 
 private:
     sc_datasource_callbacks_t cb_;
-};
-
-/// Adapts a parsed JSON array/object into the layout engine's row_source.
-/// The expected shape is a top-level array of objects (each object is one
-/// record) or a single object (one record).
-class json_row_source : public scheda::row_source
-{
-public:
-    bool load(const std::string &json, std::string &error)
-    {
-        scheda::json_value root;
-        if (!scheda::json_parse(json, root, error))
-            return false;
-        if (root.is_array())
-        {
-            rows_ = std::move(root.array);
-        }
-        else if (root.is_object())
-        {
-            rows_.push_back(std::move(root));
-        }
-        else
-        {
-            error = "JSON data source must be an array of objects or a "
-                    "single object";
-            return false;
-        }
-        return true;
-    }
-
-    bool next() override
-    {
-        if (index_ + 1 < static_cast<int>(rows_.size()))
-        {
-            ++index_;
-            return true;
-        }
-        return false;
-    }
-
-    void rewind() override { index_ = -1; }
-
-    scheda::string value(const scheda::string &column) const override
-    {
-        if (index_ < 0 || index_ >= static_cast<int>(rows_.size()))
-            return scheda::string();
-        const scheda::json_value *v = rows_[index_].find(column);
-        return v != nullptr ? scalar_to_string(*v) : scheda::string();
-    }
-
-    std::vector<scheda::string> columns() const override
-    {
-        std::vector<scheda::string> names;
-        if (rows_.empty() || !rows_.front().is_object())
-            return names;
-        for (const auto &kv : rows_.front().object)
-            names.push_back(kv.first);
-        return names;
-    }
-
-private:
-    std::vector<scheda::json_value> rows_;
-    int index_ = -1;
-
-    static scheda::string scalar_to_string(const scheda::json_value &v)
-    {
-        switch (v.type)
-        {
-        case scheda::json_value::kind::string:
-            return v.string_value;
-        case scheda::json_value::kind::number:
-            return format_number(v.number);
-        case scheda::json_value::kind::boolean:
-            return v.boolean ? "true" : "false";
-        case scheda::json_value::kind::null:
-        default:
-            return scheda::string();
-        }
-    }
-
-    static scheda::string format_number(double d)
-    {
-        char buf[64];
-        std::snprintf(buf, sizeof(buf), "%.15g", d);
-        return scheda::string(buf);
-    }
 };
 
 /// Column schema entry of a model data source (internal copy of the C ABI
@@ -402,7 +319,7 @@ int sc_report_add_datasource_json(sc_report_t report, const char *name,
     {
         const std::string text =
             json_len == 0 ? std::string(json) : std::string(json, json_len);
-        auto source = std::make_shared<json_row_source>();
+        auto source = std::make_shared<scheda::json_row_source>();
         std::string error;
         if (!source->load(text, error))
         {

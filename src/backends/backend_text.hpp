@@ -12,7 +12,7 @@
 ///              with different widths would silently disagree with the
 ///              layout engine and the other backends.
 ///
-/// \version     v0.1.0
+/// \version     v0.2.1
 /// \author      fylu
 /// \date        2026-12-14
 ///
@@ -26,6 +26,10 @@
 ///                              hb_font_funcs bridged to FreeType (hb_bridge),
 ///                              carrying shaped glyph ids / advances /
 ///                              ToUnicode source code points in text_run
+/// 2026-12-21 | 0.2.1 | fylu | text_run carries the CJK run's original
+///                              UTF-8 (`utf8`) so the cairo backend can
+///                              shape it itself: cairo-ft glyph indices
+///                              are not FreeType glyph ids
 //********************************************************************
 #ifndef SCHEDA_BACKENDS_BACKEND_TEXT_HPP_
 #define SCHEDA_BACKENDS_BACKEND_TEXT_HPP_
@@ -42,8 +46,10 @@
 #include "layout/layout.hpp"
 #include "plat/plat_util.hpp"
 
-namespace scheda {
-namespace backend_text {
+namespace scheda
+{
+namespace backend_text
+{
 
 /// FreeType-backed metrics for the embedded CJK font. FreeType supplies the
 /// glyph lookup (cmap), glyph advances and the font-descriptor metrics; the
@@ -113,8 +119,8 @@ struct ttf_font
         if (FT_Init_FreeType(&library) != 0)
             return false;
         if (FT_New_Memory_Face(library, data.data(),
-                               static_cast<FT_Long>(data.size()), 0,
-                               &face) != 0)
+                                static_cast<FT_Long>(data.size()), 0,
+                                &face) != 0)
             return false;
 
         units_per_em = face->units_per_EM;
@@ -132,8 +138,8 @@ struct ttf_font
         // the FT_Face stays alive for as long as the hb_font does.
         hb_blob_t *blob =
             hb_blob_create(reinterpret_cast<const char *>(data.data()),
-                           static_cast<unsigned>(data.size()),
-                           HB_MEMORY_MODE_READONLY, nullptr, nullptr);
+                            static_cast<unsigned>(data.size()),
+                            HB_MEMORY_MODE_READONLY, nullptr, nullptr);
         hb_font = hb_bridge::font_for_face(face, blob);
         hb_blob_destroy(blob);
 #endif
@@ -213,8 +219,8 @@ inline std::vector<unsigned> decode_utf8(const string &s)
         if (valid)
         {
             const bool overlong = (len == 2 && cp < 0x80) ||
-                                  (len == 3 && cp < 0x800) ||
-                                  (len == 4 && cp < 0x10000);
+                                    (len == 3 && cp < 0x800) ||
+                                    (len == 4 && cp < 0x10000);
             const bool surrogate = cp >= 0xD800 && cp <= 0xDFFF;
             if (overlong || surrogate || cp > 0x10FFFF)
                 valid = false;
@@ -228,6 +234,31 @@ inline std::vector<unsigned> decode_utf8(const string &s)
         i += static_cast<std::size_t>(len);
     }
     return cps;
+}
+
+/// Encode one code point as UTF-8; non-BMP and invalid input collapse
+/// to '?'.
+inline void append_utf8(string &out, unsigned cp)
+{
+    if (cp < 0x80u)
+    {
+        out.push_back(static_cast<char>(cp));
+    }
+    else if (cp < 0x800u)
+    {
+        out.push_back(static_cast<char>(0xC0u | (cp >> 6)));
+        out.push_back(static_cast<char>(0x80u | (cp & 0x3Fu)));
+    }
+    else if (cp < 0x10000u)
+    {
+        out.push_back(static_cast<char>(0xE0u | (cp >> 12)));
+        out.push_back(static_cast<char>(0x80u | ((cp >> 6) & 0x3Fu)));
+        out.push_back(static_cast<char>(0x80u | (cp & 0x3Fu)));
+    }
+    else
+    {
+        out.push_back('?');
+    }
 }
 
 /// Whether a text needs the embedded CJK font (any non-ASCII code point).
@@ -252,8 +283,10 @@ inline const string &plain_text(const placed_text &t)
 /// One contiguous run of the same font inside a placed text line.
 struct text_run
 {
-    bool cjk = false;   ///< true -> embedded font, false -> Helvetica/toy
-    string payload;     ///< literal text or hex glyph ids (no-hb path)
+    bool cjk = false; ///< true -> embedded font, false -> Helvetica/toy
+    string payload;   ///< literal text or hex glyph ids (no-hb path)
+    string utf8;      ///< original UTF-8 text of a CJK run, for
+                        ///< consumers that shape it themselves (cairo)
     double width_pt = 0.0;
 #ifdef SCHEDA_WITH_HARFBUZZ
     /// HarfBuzz-shaped CJK run (empty when shaping is unavailable or the
@@ -285,7 +318,8 @@ inline std::vector<text_run> split_runs(const placed_text &t,
     const double em = t.typeface.size_pt;
 
     // Append one ASCII character to the current run.
-    auto push_ascii = [&](text_run &run, unsigned cp) {
+    auto push_ascii = [&](text_run &run, unsigned cp)
+    {
         char ch = ' ';
         if (cp >= 0x20u && cp < 0x80u)
             ch = static_cast<char>(cp);
@@ -298,7 +332,13 @@ inline std::vector<text_run> split_runs(const placed_text &t,
     // Finalise a CJK run just ended: shape it when possible, otherwise
     // fall back to per-character gids and FreeType advances.
     std::vector<unsigned> pending;
-    auto flush_cjk = [&](text_run &run) {
+    auto flush_cjk = [&](text_run &run)
+    {
+        // The original UTF-8 travels alongside the shaped payload: the
+        // cairo backend shapes the text itself (its glyph indices are
+        // not FreeType glyph ids), the PDF backend embeds the gids.
+        for (unsigned cp : pending)
+            append_utf8(run.utf8, cp);
 #ifdef SCHEDA_WITH_HARFBUZZ
         if (cjk != nullptr && cjk->hb_font != nullptr)
         {

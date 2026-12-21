@@ -16,16 +16,17 @@
 ///              outputs agree. ASCII is drawn with the cairo toy font
 ///              (which the PDF surface maps onto the standard-14
 ///              Helvetica family, so ASCII is not embedded); CJK text
-///              is drawn glyph-by-glyph from a FreeType face with the
-///              exact advances backend_text measured, and the PDF
-///              surface embeds a subset of that font automatically.
+///              is shaped by cairo-ft itself from the run's original
+///              UTF-8 (cairo's glyph indices are not FreeType glyph
+///              ids), and the PDF surface embeds a subset of that
+///              font automatically.
 ///
 ///              cairo itself is LGPL-2.1 OR MPL-1.1: the build links
 ///              libcairo.so dynamically (never statically) so the end
 ///              user can replace the library - the LGPL-compliant
 ///              consumption mode for a closed-source binary.
 ///
-/// \version     v0.1.1
+/// \version     v0.1.4
 /// \author      fylu
 /// \date        2026-12-14
 ///
@@ -36,6 +37,17 @@
 /// 2026-12-14 | 0.1.0 | fylu | Initial version
 /// 2026-12-18 | 0.1.1 | fylu | Base64 decode folded into common
 ///                           (util/base64.hpp)
+/// 2026-12-21 | 0.1.2 | fylu | include <cmath>: std::cos/std::sin
+///                           (page curl effect) were relying on a
+///                           transitive header
+/// 2026-12-21 | 0.1.3 | fylu | cairo preview parity with the native PNG
+///                           backend: NEAREST filter for tiny image
+///                           sources (solid swatches, no radial fade)
+///                           and L-shaped bar/line chart axis lines
+/// 2026-12-21 | 0.1.4 | fylu | CJK runs draw through cairo_show_text on
+///                           the run's original UTF-8: cairo-ft glyph
+///                           indices are not FreeType glyph ids, so the
+///                           hand-built show_glyphs painted blanks
 //********************************************************************
 #include "backends/cairo_backend.hpp"
 
@@ -47,6 +59,7 @@
 #include <cairo-pdf.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <map>
@@ -201,9 +214,9 @@ void cr_borders(cairo_t *cr, const rect &box, const placed_style &s,
 
 /// Draw one visual line of `t` at baseline `line_y` (top-origin).
 /// ASCII runs use the cairo toy font (standard-14 Helvetica in the PDF
-/// surface); CJK runs draw glyph-by-glyph from the FreeType face with
-/// the same advances used for measurement, so the result lines up with
-/// the layout engine and the native PDF backend.
+/// surface); CJK runs hand their original UTF-8 to cairo_show_text, so
+/// cairo-ft shapes them itself - only the metrics come from
+/// backend_text, keeping the line in agreement with the layout engine.
 /// Returns the line's geometry (for the underline pass).
 void cr_text_line(cairo_t *cr, const placed_text &t, const ttf_font *cjk,
                   cairo_font_face_t *cjk_face, const string &line,
@@ -225,45 +238,12 @@ void cr_text_line(cairo_t *cr, const placed_text &t, const ttf_font *cjk,
         {
             cairo_set_font_face(cr, cjk_face);
             cairo_set_font_size(cr, em);
-            std::vector<cairo_glyph_t> glyphs;
-#ifdef SCHEDA_WITH_HARFBUZZ
-            if (!run.gids.empty())
-            {
-                // Shaped run: the bridge produced per-glyph pen positions
-                // (kerning and mark offsets folded in), so no advance
-                // recomputation is needed.
-                glyphs.reserve(run.gids.size());
-                for (std::size_t i = 0; i < run.gids.size(); ++i)
-                {
-                    cairo_glyph_t g;
-                    g.index = run.gids[i];
-                    g.x = run.glyph_x_em[i] * em;
-                    g.y = 0.0;
-                    glyphs.push_back(g);
-                }
-            }
-            else
-#endif
-            {
-                // Glyph-by-glyph fallback: the payload holds 4-hex-char
-                // gids and advances come straight from FreeType.
-                glyphs.reserve(run.payload.size() / 4);
-                double adv = 0.0;
-                for (std::size_t i = 0; i + 4 <= run.payload.size(); i += 4)
-                {
-                    unsigned gid = 0;
-                    std::sscanf(run.payload.c_str() + i, "%4X", &gid);
-                    cairo_glyph_t g;
-                    g.index = gid;
-                    g.x = adv;
-                    g.y = 0.0;
-                    glyphs.push_back(g);
-                    adv += cjk->advance_em(gid) * em;
-                }
-            }
+            // cairo-ft glyph indices are not FreeType glyph ids, so a
+            // hand-built show_glyphs array would paint nothing (or
+            // .notdef boxes). Hand the run's original UTF-8 to cairo
+            // and let it shape the text itself.
             cairo_move_to(cr, x + run_x, line_y);
-            cairo_show_glyphs(cr, glyphs.data(),
-                              static_cast<int>(glyphs.size()));
+            cairo_show_text(cr, run.utf8.c_str());
         }
         else
         {
@@ -691,6 +671,18 @@ void cr_chart(cairo_t *cr, const placed_chart &c)
                       c.series[si].name.size(), 14)) * 4.4;
         }
     }
+
+    // Axis lines (L-shaped baseline + left axis), matching the native
+    // PNG backend's draw_placed_chart so bar/line/scatter charts agree
+    // across backends. Drawn before the marks sit on top of nothing but
+    // the plot frame; the marks are painted over the axis afterwards.
+    cr_rgba(cr, color::rgb(90, 90, 90), 1.0);
+    cr_line_width(cr, 1.0);
+    cairo_move_to(cr, plot.x - 4.0, base_y);
+    cairo_line_to(cr, plot.x + plot.w, base_y);
+    cairo_move_to(cr, plot.x - 4.0, plot.y);
+    cairo_line_to(cr, plot.x - 4.0, base_y);
+    cairo_stroke(cr);
 
     if (is_pie)
     {
@@ -1137,7 +1129,14 @@ void cr_image(cairo_t *cr, const placed_image &im)
     cairo_translate(cr, x, y);
     cairo_scale(cr, w / static_cast<double>(iw), h / static_cast<double>(ih));
     cairo_set_source_surface(cr, surf, 0.0, 0.0);
-    cairo_pattern_set_filter(cairo_get_source(cr), CAIRO_FILTER_BILINEAR);
+    // A sub-2px source is a solid colour swatch, not a photograph:
+    // bilinear sampling reads transparent texels just outside a 1x1
+    // image and fades the fill into a radial blob. Use nearest for tiny
+    // sources so the swatch stays a solid rectangle (matching the native
+    // PNG backend), bilinear for real images.
+    const cairo_filter_t filter =
+        (iw <= 2 || ih <= 2) ? CAIRO_FILTER_NEAREST : CAIRO_FILTER_BILINEAR;
+    cairo_pattern_set_filter(cairo_get_source(cr), filter);
     cairo_paint(cr);
     cairo_restore(cr);
 

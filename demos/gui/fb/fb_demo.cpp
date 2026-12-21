@@ -15,6 +15,11 @@
 ///              (render_page_cairo); the demo only owns the fb driver
 ///              glue: open -> vinfo/finfo -> mmap -> put frames.
 ///
+///              Any sample template works: sibling .json/.csv/.db data
+///              files next to the template are bound automatically
+///              (the viewer convention, demo/data_sources.hpp); the
+///              default golden template uses its built-in model rows.
+///
 ///              Usage: scheda_fb_demo [template.xml] [cjk.ttf]
 ///                       [--dev /dev/fb0] [--cycle <sec>]
 ///                       [--dump out.png] [--scale <f>]
@@ -26,7 +31,7 @@
 ///                         WSL has no framebuffer device)
 ///                --scale  zoom override (default: fit to screen)
 ///
-/// \version     v0.1.0
+/// \version     v0.1.2
 /// \author      fylu
 /// \date        2026-12-14
 ///
@@ -36,6 +41,10 @@
 ///-------------------------------------------------------------------
 /// 2026-12-14 | 0.1.0 | fylu | Initial version
 /// 2026-12-18 | 0.1.1 | fylu | cycle sleep folded into scheda::plat::sleep_ms
+/// 2026-12-21 | 0.1.2 | fylu | any sample template renders now: sibling
+///                           JSON/CSV/SQLite data files are bound
+///                           automatically (demo/data_sources.hpp), the
+///                           golden model rows back the default template
 //********************************************************************
 #include <cairo.h>
 
@@ -47,11 +56,13 @@
 
 #include <cstdio>
 #include <cstring>
+#include <map>
 #include <string>
 #include <vector>
 
 #include "backends/cairo_backend.hpp"
 #include "demo/cjk_font.hpp"
+#include "demo/data_sources.hpp"
 #include "demo/golden_scaffold.hpp"
 #include "layout/layout.hpp"
 #include "model/report.hpp"
@@ -259,7 +270,30 @@ int main(int argc, char **argv)
 
     scheda::layout_result result;
     scheda::string error;
-    if (!scheda::demo::golden_render(tpl, result, error))
+    scheda::report_model model;
+    if (!scheda::read_report_xml_file(tpl, model, error))
+    {
+        std::fprintf(stderr, "fb_demo: %s\n", error.c_str());
+        return 1;
+    }
+
+    // Data: sibling JSON/CSV/SQLite files next to the template (the
+    // viewer convention) cover the general samples; the golden model
+    // rows and the "gimg" variable back the default 42_golden template.
+    scheda::demo::golden_rows golden;
+    std::map<std::string, scheda::row_source *> sources;
+    sources["golden"] = &golden;
+    scheda::demo::sibling_sources owners;
+    std::vector<std::string> notes;
+    scheda::demo::attach_sibling_sources(tpl, sources, owners, notes);
+    for (const std::string &note : notes)
+        std::fprintf(stderr, "fb_demo: %s\n", note.c_str());
+
+    std::map<std::string, std::string> vars;
+    vars["gimg"] = scheda::demo::k_gimg;
+
+    if (!scheda::layout_report_multi(model, sources, &vars, nullptr,
+                                     result, error))
     {
         std::fprintf(stderr, "fb_demo: %s\n", error.c_str());
         return 1;

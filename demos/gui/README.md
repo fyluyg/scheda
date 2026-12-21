@@ -29,6 +29,12 @@ HTML，宿主把绘图上下文交给引擎（`render_page_cairo`），适合嵌
 | `fb/fb_demo.cpp` | 纯 Linux framebuffer `/dev/fb0`（无窗口系统） | ✅ 构建 + `--dump` PNG 验证；真机 fb 设备需板级验证 |
 | `lvgl/lvgl_demo.cpp` | LVGL 9.x 屏幕（SDL 窗口验证 / fbdev 驱动上机） | ⚠️ lvgl 源码未 vendored，条件构建（见 `lvgl/README.md`） |
 
+`fb_demo` 与模板无关，任意 sample 模板都能渲染（模板旁的 `.json`/`.csv`/`.db` 数据文件
+自动绑定，见 `common/demo/data_sources.hpp`）；`--dump` 出的帧即上屏内容：
+
+<img src="../../docs/images/fb_08_fish_sqlite_1.png" width="180" alt="fb_demo 渲染 08_fish_sqlite（SQLite BLOB 鱼图）">
+<img src="../../docs/images/fb_22_chart_1.png" width="180" alt="fb_demo 渲染 22_chart（JSON 柱状图）">
+
 三者共用同一条 cairo 渲染路径，差异只在「帧往哪送」：GTK 的 `cairo_t`、fb 的 mmap 显存、
 LVGL 的 `lv_image_dsc_t`。需要桌面 cairo 构建：
 

@@ -33,6 +33,12 @@ MIT License（见 [LICENSE](LICENSE)）。引擎本体 MIT 免费；高级扩展
 
 > 高级扩展插件（图表库桥接、3D 模型、交互表格等）以扩展 so 形态接入，随 [docs/EXTENSIBILITY.md](docs/EXTENSIBILITY.md) 描述的挂载点按需加载，引擎源码零改动。
 
+**framebuffer 渲染**（无窗口系统，cairo 后端出帧；`fb_demo --dump` 出的 PNG 即渲染帧内容，模板旁 `.json`/`.csv`/`.db` 数据文件自动绑定）
+
+| SQLite 数据源（BLOB 鱼图 + 中文表头） | JSON 数据源（柱状图） |
+| --- | --- |
+| <img src="docs/images/fb_08_fish_sqlite_1.png" width="180" alt="fb_demo 渲染 SQLite 鱼表"> | <img src="docs/images/fb_22_chart_1.png" width="180" alt="fb_demo 渲染 JSON 柱状图"> |
+
 ## 快速开始
 
 ```bash
@@ -53,6 +59,14 @@ ctest --test-dir build          # 37 个测试（装有 veraPDF 时另注册 PDF
 # 安装到系统（头文件 + 静态/共享库 + pkg-config）
 cmake --install build --prefix /usr/local
 pkg-config --cflags --libs scheda
+```
+
+framebuffer 渲染 demo（cairo 后端，无窗口系统，`--dump` 出 PNG）：
+
+```bash
+cmake -S . -B build_desktop -DSCHEDA_BACKEND_CAIRO=ON -DSCHEDA_CAIRO_SYSTEM=ON
+cmake --build build_desktop -j --target scheda_fb_demo
+./build_desktop/demos/gui/fb/scheda_fb_demo samples/08_fish_sqlite/08_fish_sqlite.xml --dump fb.png
 ```
 
 Windows 构建（MSVC + Visual Studio）见 [docs/BUILD.md](docs/BUILD.md#windows-构建msvc)。

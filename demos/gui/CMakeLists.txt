@@ -46,6 +46,12 @@ if(SCHEDA_BACKEND_CAIRO AND UNIX)
   target_include_directories(scheda_fb_demo PRIVATE ${CMAKE_SOURCE_DIR}/common)
   target_compile_definitions(scheda_fb_demo PRIVATE
     SCHEDA_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+  # Sibling *.db auto-registration (demo/data_sources.hpp) needs the
+  # SQLite C API when the engine is built with the SQLite data source.
+  if(SCHEDA_WITH_SQLITE)
+    target_link_libraries(scheda_fb_demo PRIVATE ${SQLITE_TARGET})
+    target_compile_definitions(scheda_fb_demo PRIVATE SCHEDA_WITH_SQLITE)
+  endif()
   set_target_properties(scheda_fb_demo PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/demos/gui/fb")
 
